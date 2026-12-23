@@ -257,6 +257,6 @@ flutter:
 patrol:
   app_name: Diwan
   android:
-    package_name: com.zulipmobile
+    package_name: com.roya.diwan
   ios:
-    bundle_id: org.zulip.Zulip
+    bundle_id: com.roya.diwan

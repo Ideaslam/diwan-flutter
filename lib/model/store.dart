@@ -1263,7 +1263,7 @@ class LiveGlobalStore extends GlobalStore {
         // What directory should we use on other platforms?
         //   path_provider's getApplicationSupportDirectory:
         //     on Android, -> Flutter's PathUtils.getFilesDir -> https://developer.android.com/reference/android/content/Context#getFilesDir()
-        //       -> empirically /data/data/com.zulipmobile/files/
+        //       -> empirically /data/data/com.roya.diwan/files/
         //     on Linux, -> "${XDG_DATA_HOME:-~/.local/share}/com.zulip.flutter/"
         //     Both seem reasonable.
         //   path_provider's getApplicationDocumentsDirectory:
@@ -1346,7 +1346,7 @@ class LiveGlobalStore extends GlobalStore {
     //
     // This should match ZULIP_APP_GROUP_IDENTIFIER in
     // ios/Flutter/Zulip.xcconfig.
-    const iosAppGroupIdentifier = 'group.com.zulip.app';
+    const iosAppGroupIdentifier = 'group.com.roya.diwan';
 
     final containerDbDir = await PathProviderFoundation().getContainerPath(
       appGroupIdentifier: iosAppGroupIdentifier);

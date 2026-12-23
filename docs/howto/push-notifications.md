@@ -354,8 +354,8 @@ or edit the app's bundle ID to match the certificate.
 
 To edit the bundle ID, try a command like:
 ```
-$ perl -i -0pe 's/org\.zulip\.Zulip/OTHER_NAME/g' \
-    -- $(git grep -l org.zulip.Zulip)
+$ perl -i -0pe 's/com\.roya\.diwan/OTHER_NAME/g' \
+    -- $(git grep -l com.roya.diwan)
 ```
 
 
