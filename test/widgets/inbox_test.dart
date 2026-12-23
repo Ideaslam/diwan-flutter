@@ -131,12 +131,12 @@ void main() {
   }
 
   void checkFolderHeader(String label) {
-    check(find.widgetWithText(InboxFolderHeaderItem, label.toUpperCase()))
+    check(find.widgetWithText(InboxFolderHeaderItem, label))
       .findsOne();
   }
 
   void checkNoFolderHeader(String label) {
-    check(find.widgetWithText(InboxFolderHeaderItem, label.toUpperCase()))
+    check(find.widgetWithText(InboxFolderHeaderItem, label))
       .findsNothing();
   }
 
@@ -400,6 +400,9 @@ void main() {
       });
 
       testWidgets('DMs, pinned, folders in order, other', (tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
         final folder1 = eg.channelFolder(name: 'Zebra', order: 0);
         final folder2 = eg.channelFolder(name: 'Alpha', order: 1);
         final pinned = eg.stream();
@@ -458,9 +461,6 @@ void main() {
     });
 
     testWidgets('UnreadCountBadge text color for a channel', (tester) async {
-      // Regression test for a bug where
-      // DesignVariables.labelCounterUnread was used for the text instead of
-      // DesignVariables.unreadCountBadgeTextForChannel.
       final channel = eg.stream();
       final subscription  = eg.subscription(channel);
       await setupPage(tester,
@@ -475,7 +475,7 @@ void main() {
             of: find.byType(CounterBadge),
             matching: find.text('1'))));
 
-      final expectedTextColor = DesignVariables.light.unreadCountBadgeTextForChannel;
+      final expectedTextColor = DesignVariables.light.labelCounterUnread;
       check(text).style.isNotNull().color.isNotNull().isSameColorAs(expectedTextColor);
     });
 

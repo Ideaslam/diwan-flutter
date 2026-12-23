@@ -103,8 +103,8 @@ class _ReportMessageDialogState extends State<ReportMessageDialog> {
                 Text(zulipLocalizations.reportMessageDescription,
                   style: TextStyle(
                     color: designVariables.labelTime,
-                    fontSize: 17,
-                    height: 22 / 17)),
+                    fontSize: 15,
+                    height: 21 / 15)),
                 _ReportTypeDropdown(
                   selectedType: _selectedType,
                   requestInProgress: _requestInProgress,
@@ -161,8 +161,8 @@ class _ReportTypeDropdown extends StatelessWidget {
         style: TextStyle(
           color: designVariables.contextMenuItemLabel,
           overflow: TextOverflow.ellipsis,
-          fontSize: 18,
-          height: 20 / 18,
+          fontSize: 16,
+          height: 20 / 16,
         ),
         label));
   }

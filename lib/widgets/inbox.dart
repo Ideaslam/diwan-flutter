@@ -7,7 +7,7 @@ import '../model/narrow.dart';
 import '../model/recent_dm_conversations.dart';
 import '../model/unreads.dart';
 import 'action_sheet.dart';
-import 'color.dart';
+import 'canvas.dart';
 import 'icons.dart';
 import 'message_list.dart';
 import 'page.dart';
@@ -224,7 +224,6 @@ sealed class _InboxListItem {
 class _InboxListItemFolderHeader extends _InboxListItem {
   const _InboxListItemFolderHeader({required this.label});
 
-  /// The label for this folder, not yet uppercased.
   final String label;
 
   // TODO count, hasMention
@@ -279,9 +278,6 @@ class InboxFolderHeaderItem extends StatelessWidget {
     this.isFirst = false,
   });
 
-  /// The label for this folder header, not yet uppercased.
-  ///
-  /// The implementation will call [String.toUpperCase] on this.
   final String label;
 
   /// Whether this is the first folder section.
@@ -289,35 +285,11 @@ class InboxFolderHeaderItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final designVariables = DesignVariables.of(context);
-
-    // TODO(#2259) actually show the trailing markers;
-    //   we use this just to anticipate doing that.
-    const fontSize = InboxRowTrailingMarkers.fontSize;
-
-    final double topPadding = 10 + (isFirst ? 0 : 8);
-
-    Widget result = ColoredBox(
-      // TODO(design) check if this is the right variable
-      color: designVariables.background,
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(14, topPadding, 12, 10),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, spacing: 8, children: [
-          Expanded(
-            child: Text(
-              maxLines: 1,
-              overflow: .ellipsis,
-              style: TextStyle(
-                color: designVariables.folderText,
-                fontSize: fontSize,
-                height: 20 / fontSize,
-                letterSpacing: proportionalLetterSpacing(context, 0.02, baseFontSize: fontSize),
-              ).merge(weightVariableTextStyle(context, wght: 700)),
-              label.toUpperCase())),
-        ])));
-
+    // TODO(#2259) show trailing markers
     return Semantics(container: true,
-      child: result);
+      child: Padding(
+        padding: EdgeInsets.only(top: isFirst ? 0 : 6),
+        child: ListHeading(label: label)));
   }
 }
 
@@ -350,47 +322,37 @@ class InboxDmItem extends StatelessWidget {
       _ => narrow.otherRecipientIds.map(store.userDisplayName).join(', '),
     };
 
-    final backgroundColor = designVariables.background; // TODO(design) check if this is the right variable
-    Widget result = Material(
-      color: backgroundColor,
-      child: InkWell(
-        splashFactory: NoSplash.splashFactory,
-        // TODO(design) this is ad hoc
-        highlightColor: designVariables.bgCounterUnread.withFadedAlpha(0.5),
+    return Semantics(container: true,
+      child: ListRow(
+        minHeight: 48,
         onTap: () {
           Navigator.push(context,
             MessageListPage.buildRoute(context: context, narrow: narrow));
         },
         onLongPress: () => showDmActionSheet(context, narrow: narrow),
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(padding: EdgeInsetsDirectional.fromSTEB(12, 0, 12, 0),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              DmConversationAvatar(narrow: narrow, backgroundColor: backgroundColor),
-              const SizedBox(width: 6),
-              Expanded(child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Text(
-                  style: TextStyle(
-                    fontSize: InboxRowTrailingMarkers.fontSize,
-                    height: (19 / InboxRowTrailingMarkers.fontSize),
-                    color: designVariables.textMessage,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  title))),
-              // 6 in Figma, but 8 is consistent with channel and topic rows
-              const SizedBox(width: 8),
-              InboxRowTrailingMarkers(
-                hasMention: hasMention,
-                unreadCountBadge: CounterBadge(
-                  // TODO(design) use CounterKind.quantity, following Figma
-                  kind: CounterBadgeKind.unread,
-                  channelIdForBackground: null,
-                  count: count)),
-            ])))));
-
-    return Semantics(container: true,
-      child: result);
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          DmConversationAvatar(narrow: narrow,
+            backgroundColor: designVariables.background),
+          const SizedBox(width: 10),
+          Expanded(child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              style: TextStyle(
+                fontSize: InboxRowTrailingMarkers.fontSize,
+                height: (20 / InboxRowTrailingMarkers.fontSize),
+                color: designVariables.textMessage,
+              ).merge(weightVariableTextStyle(context, wght: 500)),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              title))),
+          const SizedBox(width: 8),
+          InboxRowTrailingMarkers(
+            hasMention: hasMention,
+            unreadCountBadge: CounterBadge(
+              // TODO(design) use CounterKind.quantity, following Figma
+              kind: CounterBadgeKind.unread,
+              count: count)),
+        ])));
   }
 }
 
@@ -445,61 +407,46 @@ class InboxChannelHeaderItem extends StatelessWidget {
 
     final swatch = colorSwatchFor(context, subscription);
 
-    Widget result = Material(
-      // The Figma uses a gradient background, which we decided we didn't like:
-      //   https://chat.zulip.org/#narrow/channel/530-mobile-design/topic/channel.20folders.20in.20inbox.3A.20design/near/2443083
-      color: swatch.barBackground,
-      child: InkWell(
-        splashFactory: NoSplash.splashFactory,
-        // TODO(design) this is ad hoc
-        highlightColor: swatch.unreadCountBadgeBackground.withFadedAlpha(0.5),
+    return Semantics(container: true,
+      child: ListRow(
         // TODO use onRowTap to handle taps that are not on the collapse button.
-        //   Probably we should give the collapse button a 44px or 48px square
-        //   touch target:
-        //     <https://chat.zulip.org/#narrow/stream/243-mobile-team/topic/flutter.3A.20Mark-as-read/near/1680973>
-        //   But that's in tension with the Figma, which gives these header rows
-        //   40px min height.
         onTap: _onCollapseButtonTap,
         onLongPress: _onLongPress,
-        child: Padding(padding: EdgeInsetsDirectional.fromSTEB(24, 8, 12, 8),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            Icon(size: 18,
-              color: swatch.iconOnBarBackground,
-              iconDataForStream(subscription)),
-            const SizedBox(width: 8),
-            // Pin the chevron to the end of the channel name.
-            // Let the name grow until the chevron has no room after it,
-            // truncating overflow with "...".
-            Expanded(child: Row(mainAxisSize: .min, children: [
-              Flexible(
-                child: Text(
-                  style: TextStyle(
-                    fontSize: InboxRowTrailingMarkers.fontSize,
-                    height: (20 / InboxRowTrailingMarkers.fontSize),
-                    color: designVariables.textMessage,
-                  ).merge(weightVariableTextStyle(context, wght: 600)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  subscription.name)),
-              if (collapsed) ...[
-                const SizedBox(width: 6),
-                Icon(size: 20,
-                  color: designVariables.textMessage.withFadedAlpha(0.5),
-                  ZulipIcons.chevron_down),
-              ],
-            ])),
-            const SizedBox(width: 8),
-            InboxRowTrailingMarkers(
-              hasMention: hasMention,
-              unreadCountBadge: CounterBadge(
-                // TODO(design) use CounterKind.quantity, following Figma
-                kind: CounterBadgeKind.unread,
-                channelIdForBackground: subscription.streamId,
-                count: count)),
-          ]))));
-
-    return Semantics(container: true,
-      child: result);
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          SizedBox(width: InboxTopicItem.startIndent, child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Icon(size: 20,
+              color: swatch.iconOnPlainBackground,
+              iconDataForStream(subscription)))),
+          // Pin the chevron to the end of the channel name.
+          // Let the name grow until the chevron has no room after it,
+          // truncating overflow with "...".
+          Expanded(child: Row(mainAxisSize: .min, children: [
+            Flexible(
+              child: Text(
+                style: TextStyle(
+                  fontSize: InboxRowTrailingMarkers.fontSize,
+                  height: (20 / InboxRowTrailingMarkers.fontSize),
+                  color: designVariables.title,
+                ).merge(weightVariableTextStyle(context, wght: 600)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                subscription.name)),
+            if (collapsed) ...[
+              const SizedBox(width: 4),
+              Icon(size: 20,
+                color: designVariables.icon,
+                ZulipIcons.chevron_down),
+            ],
+          ])),
+          const SizedBox(width: 8),
+          InboxRowTrailingMarkers(
+            hasMention: hasMention,
+            unreadCountBadge: CounterBadge(
+              // TODO(design) use CounterKind.quantity, following Figma
+              kind: CounterBadgeKind.unread,
+              count: count)),
+        ])));
   }
 }
 
@@ -554,25 +501,22 @@ class InboxTopicItem extends StatelessWidget {
   final int streamId;
   final InboxChannelSectionTopicData data;
 
+  /// Where topic names start, from the start of the row's content.
+  static const startIndent = 30.0;
+
   @override
   Widget build(BuildContext context) {
     final InboxChannelSectionTopicData(
       :topic, :count, :hasMention, :lastUnreadId) = data;
 
     final store = PerAccountStoreWidget.of(context);
-    final subscription = store.subscriptions[streamId];
-    final swatch = colorSwatchFor(context, subscription);
 
     final designVariables = DesignVariables.of(context);
     final visibilityIcon = iconDataForTopicVisibilityPolicy(
       store.topicVisibilityPolicy(streamId, topic));
 
-    Widget result = Material(
-      color: designVariables.background, // TODO(design) check if this is the right variable
-      child: InkWell(
-        splashFactory: NoSplash.splashFactory,
-        // TODO(design) this is ad hoc
-        highlightColor: swatch.unreadCountBadgeBackground.withFadedAlpha(0.5),
+    return Semantics(container: true,
+      child: ListRow(
         onTap: () {
           final narrow = TopicNarrow(streamId, topic);
           Navigator.push(context,
@@ -582,52 +526,44 @@ class InboxTopicItem extends StatelessWidget {
           channelId: streamId,
           topic: topic,
           someMessageIdInTopic: lastUnreadId),
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 34),
-          child: Padding(padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 12, 0),
-            child: Center(
-              widthFactor: 1,
-              child: Row(
-                crossAxisAlignment: .baseline,
-                textBaseline: localizedTextBaseline(context),
-                children: [
-                  SizedBox(
-                    width: 42,
-                    child: Align(
-                      // When the system text-size setting rises,
-                      // let the checkmark icon grow startward into the margin
-                      // so the topic text stays aligned with channel-header text.
-                      // (Note: "center" in .centerEnd is inert:
-                      // this Align shrink-wraps to its child's height.)
-                      alignment: .centerEnd,
-                      child: topic.isResolved
-                        ? InboxRowMarkerIcon(icon: ZulipIcons.check)
-                        : null)),
-                  SizedBox(width: 8),
-                  Expanded(child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text(
-                      style: TextStyle(
-                        fontSize: InboxRowTrailingMarkers.fontSize,
-                        height: (20 / InboxRowTrailingMarkers.fontSize),
-                        fontStyle: topic.displayName == null ? FontStyle.italic : null,
-                        color: designVariables.textMessage,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      topic.unresolve().displayName ?? store.realmEmptyTopicDisplayName))),
-                  const SizedBox(width: 8),
-                  InboxRowTrailingMarkers(
-                    hasMention: hasMention,
-                    visibilityIcon: visibilityIcon,
-                    unreadCountBadge: CounterBadge(
-                      // TODO(design) use CounterKind.quantity, following Figma
-                      kind: CounterBadgeKind.unread,
-                      channelIdForBackground: streamId,
-                      count: count)),
-                ]))))));
-
-    return Semantics(container: true,
-      child: result);
+        child: Row(
+          crossAxisAlignment: .baseline,
+          textBaseline: localizedTextBaseline(context),
+          children: [
+            SizedBox(
+              width: startIndent - 6,
+              child: Align(
+                // When the system text-size setting rises,
+                // let the checkmark icon grow startward into the margin
+                // so the topic text stays aligned with channel-header text.
+                // (Note: "center" in .centerEnd is inert:
+                // this Align shrink-wraps to its child's height.)
+                alignment: .centerEnd,
+                child: topic.isResolved
+                  ? InboxRowMarkerIcon(icon: ZulipIcons.check)
+                  : null)),
+            const SizedBox(width: 6),
+            Expanded(child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text(
+                style: TextStyle(
+                  fontSize: InboxRowTrailingMarkers.fontSize,
+                  height: (20 / InboxRowTrailingMarkers.fontSize),
+                  fontStyle: topic.displayName == null ? FontStyle.italic : null,
+                  color: designVariables.textMessage,
+                ),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                topic.unresolve().displayName ?? store.realmEmptyTopicDisplayName))),
+            const SizedBox(width: 8),
+            InboxRowTrailingMarkers(
+              hasMention: hasMention,
+              visibilityIcon: visibilityIcon,
+              unreadCountBadge: CounterBadge(
+                // TODO(design) use CounterKind.quantity, following Figma
+                kind: CounterBadgeKind.unread,
+                count: count)),
+          ])));
   }
 }
 
@@ -655,7 +591,7 @@ class InboxRowMarkerIcon extends StatelessWidget {
       icon: icon,
       fontSize: InboxRowTrailingMarkers.fontSize,
       textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5),
-      color: DesignVariables.of(context).textMessage.withFadedAlpha(0.4),
+      color: DesignVariables.of(context).icon,
       visible: visible,
       padBefore: padBefore,
       padAfter: padAfter,
@@ -681,7 +617,7 @@ class InboxRowTrailingMarkers extends StatelessWidget {
   final Widget? unreadCountBadge;
 
   /// The font size used for the row's text, and therefore for the icons here.
-  static const fontSize = 17.0;
+  static const fontSize = 16.0;
 
   Widget _buildIcon(BuildContext context, IconData icon, {required bool padAfter}) {
     return InboxRowMarkerIcon(icon: icon, padAfter: padAfter);

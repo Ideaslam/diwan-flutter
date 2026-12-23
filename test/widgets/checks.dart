@@ -99,7 +99,6 @@ extension PerAccountStoreWidgetChecks on Subject<PerAccountStoreWidget> {
 
 extension CounterBadgeChecks on Subject<CounterBadge> {
   Subject<int> get count => has((b) => b.count, 'count');
-  Subject<int?> get channelIdForBackground => has((b) => b.channelIdForBackground, 'channelIdForBackground');
 }
 
 extension UnicodeEmojiWidgetChecks on Subject<UnicodeEmojiWidget> {

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'store.dart';
@@ -29,6 +30,25 @@ class ZulipAppBar extends AppBar {
       bottom: _ZulipAppBarBottom(backgroundColor: backgroundColor),
       title: title ?? _Title(centerTitle: centerTitle, actions: actions, buildTitle: buildTitle!)
     );
+
+  /// An app bar with white content, for use on a [DiwanCanvas].
+  ZulipAppBar.onCanvas({
+    super.key,
+    super.titleSpacing,
+    required Widget title,
+    super.actions,
+  }) : super(
+    backgroundColor: Colors.transparent,
+    systemOverlayStyle: SystemUiOverlayStyle.light,
+    shape: const Border(),
+    iconTheme: const IconThemeData(color: Colors.white),
+    actionsIconTheme: const IconThemeData(color: Colors.white),
+    bottom: _ZulipAppBarBottom(
+      color: Colors.white,
+      backgroundColor: Colors.white.withValues(alpha: 0.25)),
+    title: DefaultTextStyle.merge(
+      style: const TextStyle(color: Colors.white, fontSize: 22),
+      child: title));
 }
 
 class _Title extends StatelessWidget {
@@ -69,8 +89,9 @@ class _Title extends StatelessWidget {
 }
 
 class _ZulipAppBarBottom extends StatelessWidget implements PreferredSizeWidget {
-  const _ZulipAppBarBottom({this.backgroundColor});
+  const _ZulipAppBarBottom({this.color, this.backgroundColor});
 
+  final Color? color;
   final Color? backgroundColor;
 
   @override
@@ -80,6 +101,7 @@ class _ZulipAppBarBottom extends StatelessWidget implements PreferredSizeWidget 
   Widget build(BuildContext context) {
     final store = PerAccountStoreWidget.of(context);
     if (!store.isRecoveringEventStream) return const SizedBox.shrink();
-    return LinearProgressIndicator(minHeight: 4.0, backgroundColor: backgroundColor);
+    return LinearProgressIndicator(minHeight: 4.0,
+      color: color, backgroundColor: backgroundColor);
   }
 }

@@ -400,22 +400,22 @@ class UserChip extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: designVariables.bgMenuButtonSelected,
-          borderRadius: BorderRadius.circular(3)),
+          borderRadius: BorderRadius.circular(8)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Avatar(userId: userId, size: clampedTextScaler.scale(22), borderRadius: 3),
+          Avatar(userId: userId, size: clampedTextScaler.scale(26), borderRadius: 8),
           Flexible(
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(5, 3, 4, 3),
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 4),
               child: Text(store.userDisplayName(userId),
                 textScaler: clampedTextScaler,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 16,
-                  height: 16 / 16,
+                  fontSize: 15,
+                  height: 18 / 15,
                   color: designVariables.labelMenuButton)))),
           UserStatusEmoji(userId: userId, size: 16,
-            padding: EdgeInsetsDirectional.only(end: 4)),
+            padding: EdgeInsetsDirectional.only(end: 8)),
         ])));
   }
 }

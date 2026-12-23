@@ -47,10 +47,19 @@ jq --version >/dev/null 2>&1 \
     || die "Need jq -- try 'apt install jq'."
 
 
-# White Z, on transparent background.
-src_icon_foreground="${root_dir}"/assets/app-icons/zulip-white-z-on-transparent.svg
+# (Some of these files keep the names they had for the Zulip logo,
+# but they all have the Diwan logo.)
 
-# Gradient-colored square, full-bleed.
+# The logo in color, on transparent background.
+src_icon_foreground="${root_dir}"/assets/app-icons/diwan-icon-on-transparent.svg
+
+# The logo all in white, on transparent background.
+src_icon_monochrome="${root_dir}"/assets/app-icons/zulip-white-z-on-transparent.svg
+
+# The same but with less padding, for notifications.
+src_icon_notification="${root_dir}"/assets/app-icons/diwan-notification.svg
+
+# Dark square, full-bleed.
 src_icon_background="${root_dir}"/assets/app-icons/zulip-gradient.svg
 
 # Combination of ${src_icon_foreground} upon ${src_icon_background}...
@@ -150,7 +159,10 @@ make_android() {
     # Launcher icons go into mipmaps:
     #   https://developer.android.com/training/multiscreen/screendensities#mipmap
     make_android_icon "${src_icon_background}" 108 main mipmap ic_launcher_background
-    make_android_icon "${src_icon_foreground}" 48 main mipmap ic_launcher_monochrome
+    make_android_icon "${src_icon_foreground}" 108 main mipmap ic_launcher_foreground
+    make_android_icon "${src_icon_monochrome}" 108 main mipmap ic_launcher_monochrome
+
+    make_android_icon "${src_icon_notification}" 24 main drawable zulip_notification
 }
 
 make_ios

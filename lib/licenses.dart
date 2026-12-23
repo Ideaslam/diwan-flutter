@@ -13,6 +13,9 @@ Stream<LicenseEntry> additionalLicenses() async* {
   // Alphabetic by path.
 
   yield LicenseEntryWithLineBreaks(
+    ['Inter'],
+    await rootBundle.loadString('assets/Inter/OFL.txt'));
+  yield LicenseEntryWithLineBreaks(
     ['KaTeX'],
     await rootBundle.loadString('assets/KaTeX/LICENSE'));
   yield LicenseEntryWithLineBreaks(
@@ -35,11 +38,11 @@ Stream<LicenseEntry> additionalLicenses() async* {
       return '$licenseFileText\n\nAUTHORS file follows:\n\n$authorsFileText';
     }());
   yield LicenseEntryWithLineBreaks(
+    ['Readex Pro'],
+    await rootBundle.loadString('assets/Readex_Pro/OFL.txt'));
+  yield LicenseEntryWithLineBreaks(
     ['Source Code Pro'],
     await rootBundle.loadString('assets/Source_Code_Pro/LICENSE.md'));
-  yield LicenseEntryWithLineBreaks(
-    ['Source Sans 3'],
-    await rootBundle.loadString('assets/Source_Sans_3/LICENSE.md'));
 
   // Alphabetic by path.
 }

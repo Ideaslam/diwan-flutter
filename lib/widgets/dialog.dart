@@ -36,16 +36,16 @@ class ZulipDialog extends StatelessWidget {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       backgroundColor: designVariables.bgContextMenu,
-      titlePadding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+      titlePadding: EdgeInsets.fromLTRB(20, 18, 20, 4),
       title: Text(title,
         style: TextStyle(
           color: designVariables.title,
-          fontSize: 22,
-          height: 30 / 22,
+          fontSize: 19,
+          height: 26 / 19,
         ).merge(weightVariableTextStyle(context, wght: 600))),
-      contentPadding: EdgeInsets.symmetric(horizontal: 16),
+      contentPadding: EdgeInsets.symmetric(horizontal: 20),
       content: content,
-      actionsPadding: EdgeInsets.fromLTRB(16, 4, 16, 12),
+      actionsPadding: EdgeInsets.fromLTRB(20, 8, 20, 16),
       actions: actions);
   }
 }

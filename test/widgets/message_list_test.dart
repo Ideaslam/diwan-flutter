@@ -297,7 +297,8 @@ void main() {
           matching: find.byIcon(expectedIcon)));
 
         check(Theme.brightnessOf(iconElement)).equals(Brightness.light);
-        check(iconElement.widget as Icon).color.equals(Color(0xff5972fc));
+        check(iconElement.widget as Icon).color.isNotNull()
+          .isSameColorAs(ChannelColorSwatch.light(color).iconOnPlainBackground);
       });
     }
     testChannelIconInChannelRow(ZulipIcons.globe, isWebPublic: true, inviteOnly: false);
@@ -392,7 +393,7 @@ void main() {
         messages: [eg.dmMessage(from: user1, to: [user2, user3, eg.selfUser])],
       );
 
-      check(find.text('DMs with Muted user, User 2, Muted user')).findsOne();
+      check(find.text('Muted user, User 2, Muted user')).findsOne();
     });
 
     testWidgets('search button on combined feed navigates to search page', (tester) async {
@@ -842,8 +843,8 @@ void main() {
 
     testWidgets('basic', (tester) async {
       await setupMessageListPage(tester, foundOldest: false,
-        messages: List.generate(300, (i) => eg.streamMessage(id: 950 + i, sender: eg.selfUser)));
-      check(messageListItemCount(tester)).equals(301);
+        messages: List.generate(200, (i) => eg.streamMessage(id: 950 + i, sender: eg.selfUser)));
+      check(messageListItemCount(tester)).equals(201);
 
       // Fling-scroll upward...
       await tester.fling(find.byType(MessageListPage), const Offset(0, 300), 8000);
@@ -856,14 +857,14 @@ void main() {
       await tester.pump(Duration.zero); // Allow a frame for the response to arrive.
 
       // Now we have more messages.
-      check(messageListItemCount(tester)).equals(401);
+      check(messageListItemCount(tester)).equals(301);
     });
 
     testWidgets('no double-fetch glitch', (tester) async {
       await setupMessageListPage(tester, foundOldest: false,
-        messages: List.generate(300, (i) => eg.streamMessage(id: 950 + i, sender: eg.selfUser)));
+        messages: List.generate(200, (i) => eg.streamMessage(id: 950 + i, sender: eg.selfUser)));
       connection.takeRequests();
-      check(messageListItemCount(tester)).equals(301);
+      check(messageListItemCount(tester)).equals(201);
 
       // Fling-scroll upward...
       await tester.fling(find.byType(MessageListPage), const Offset(0, 300), 8000);
@@ -887,7 +888,7 @@ void main() {
 
       // Allow a delayed frame for the response to arrive.
       await tester.pump(Duration(milliseconds: 1));
-      check(messageListItemCount(tester)).equals(401);
+      check(messageListItemCount(tester)).equals(301);
       await tester.pumpAndSettle();
       // Check there is no additional request made to cause double-fetch glitch.
       check(connection.takeRequests()).isEmpty();
@@ -1843,10 +1844,6 @@ void main() {
       await handleMessageMoveEvent([message], 'new topic');
       await tester.pump(const Duration(seconds: 1));
 
-      check(find.descendant(
-        of: find.byType(RecipientHeader),
-        matching: find.text('new topic')).evaluate()
-      ).length.equals(1);
       checkAppBarChannelTopic(channel.name, 'new topic');
     });
   });
@@ -1902,13 +1899,16 @@ void main() {
         check(findInMessageList('topic name')).length.equals(1);
       });
 
-      testWidgets('do not show stream name in TopicNarrow', (tester) async {
+      testWidgets('in TopicNarrow, show just the date', (tester) async {
+        final message = eg.streamMessage(stream: stream, topic: topic,
+          timestamp: eg.utcTimestamp(clock.now().subtract(const Duration(days: 1))));
         await setupMessageListPage(tester,
           narrow: TopicNarrow.ofMessage(message),
           messages: [message], subscriptions: [eg.subscription(stream)]);
         await tester.pump();
-        check(findInMessageList('stream name')).length.equals(0);
-        check(findInMessageList('topic name')).length.equals(1);
+        check(findInMessageList('stream name')).isEmpty();
+        check(findInMessageList('topic name')).isEmpty();
+        check(findInMessageList('Yesterday')).length.equals(1);
       });
 
       final messageEmptyTopic = eg.streamMessage(stream: stream, topic: '');
@@ -1924,8 +1924,8 @@ void main() {
 
       testWidgets('show general chat for empty topics without channel name', (tester) async {
         await setupMessageListPage(tester,
-          narrow: TopicNarrow.ofMessage(messageEmptyTopic),
-          messages: [messageEmptyTopic]);
+          narrow: ChannelNarrow(stream.streamId),
+          messages: [messageEmptyTopic], subscriptions: [eg.subscription(stream)]);
         await tester.pump();
         check(findInMessageList('stream name')).isEmpty();
         check(findInMessageList(eg.defaultRealmEmptyTopicDisplayName)).single;
@@ -1962,7 +1962,7 @@ void main() {
 
       testWidgets('show topic visibility icon when unmuted', (tester) async {
         await setupMessageListPage(tester,
-          narrow: TopicNarrow.ofMessage(message),
+          narrow: ChannelNarrow(stream.streamId),
           messages: [message], subscriptions: [eg.subscription(stream, isMuted: true)]);
         await store.handleEvent(eg.userTopicEvent(
           stream.streamId, topic, UserTopicVisibilityPolicy.unmuted));
@@ -1979,11 +1979,12 @@ void main() {
           messages: [eg.streamMessage(stream: subscription)],
           subscriptions: [subscription]);
         await tester.pump();
-        check(tester.widget<ColoredBox>(
+        check(tester.widget<DecoratedBox>(
           find.descendant(
             of: find.byType(StreamMessageRecipientHeader),
-            matching: find.byType(ColoredBox),
-        ))).color.isNotNull().isSameColorAs(swatch.barBackground);
+            matching: find.byType(DecoratedBox),
+        ))).decoration.isA<BoxDecoration>()
+          .color.isNotNull().isSameColorAs(swatch.barBackground);
       });
 
       testWidgets('color of stream icon', (tester) async {
@@ -2121,7 +2122,7 @@ void main() {
         await tester.pumpAndSettle();
       });
 
-      testWidgets('does not navigate on tapping topic in TopicNarrow', (tester) async {
+      testWidgets('does not navigate on tapping header in TopicNarrow', (tester) async {
         final pushedRoutes = <Route<void>>[];
         final navObserver = TestNavigatorObserver()
           ..onPushed = (route, prevRoute) => pushedRoutes.add(route);
@@ -2136,9 +2137,7 @@ void main() {
         assert(pushedRoutes.length == 1);
         pushedRoutes.clear();
 
-        await tester.tap(find.descendant(
-          of: find.byType(StreamMessageRecipientHeader),
-          matching: find.text('topic name')));
+        await tester.tap(find.byType(StreamMessageRecipientHeader));
         await tester.pump();
         check(pushedRoutes).isEmpty();
       });
@@ -2368,6 +2367,9 @@ void main() {
 
     testWidgets('Updates avatar on RealmUserUpdateEvent', (tester) async {
       addTearDown(testBinding.reset);
+      // Avoid the "medium" version, for avatars above 100 physical pixels.
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetDevicePixelRatio);
 
       // TODO recognize avatar more reliably:
       //   https://github.com/zulip/zulip-flutter/pull/246#discussion_r1282516308
@@ -2676,7 +2678,7 @@ void main() {
 
     Finder messageNotSentFinder = find.descendant(
       of: find.byType(OutboxMessageWithPossibleSender),
-      matching: find.text('MESSAGE NOT SENT')).hitTestable();
+      matching: find.text('Message not sent')).hitTestable();
     Finder loadingIndicatorFinder = find.descendant(
       of: find.byType(OutboxMessageWithPossibleSender),
       matching: find.byType(LinearProgressIndicator)).hitTestable();
@@ -2823,6 +2825,54 @@ void main() {
     });
   });
 
+  group('messageTextDirection', () {
+    void doTest(String description, String html, TextDirection? expected) {
+      test(description, () {
+        check(messageTextDirection(html)).equals(expected);
+      });
+    }
+
+    doTest('English', '<p>hello</p>', TextDirection.ltr);
+    doTest('Arabic', '<p>مرحبا</p>', TextDirection.rtl);
+    doTest('first letter wins', '<p>مرحبا hello</p>', TextDirection.rtl);
+    doTest('skip digits and punctuation', '<p>1. — مرحبا</p>', TextDirection.rtl);
+    doTest('skip mention',
+      '<p><span class="user-mention" data-user-id="13313">@Chris Bobbe</span> مرحبا</p>',
+      TextDirection.rtl);
+    doTest('skip code', '<p><code>flutter</code> مرحبا</p>', TextDirection.rtl);
+    doTest('null when no letters', '<p>123</p>', null);
+
+    testWidgets('sets direction of message content', (tester) async {
+      final english = eg.streamMessage(content: '<p>hello</p>');
+      final arabic = eg.streamMessage(content: '<p>مرحبا</p>');
+      await setupMessageListPage(tester, messages: [english, arabic]);
+      check(Directionality.of(tester.element(find.text('hello'))))
+        .equals(TextDirection.ltr);
+      check(Directionality.of(tester.element(find.text('مرحبا'))))
+        .equals(TextDirection.rtl);
+    });
+  });
+
+  group('messageBubbleColor', () {
+    void doTest(String description, List<MessageFlag> flags, Color expected) {
+      testWidgets(description, (tester) async {
+        final message = eg.streamMessage(content: '<p>hello</p>', flags: flags);
+        await setupMessageListPage(tester, messages: [message]);
+        final bubble = find.ancestor(of: find.byType(MessageContent),
+          matching: find.descendant(of: find.byType(MessageWithPossibleSender),
+            matching: find.byType(DecoratedBox)));
+        check(tester.widget<DecoratedBox>(bubble.first))
+          .decoration.isA<BoxDecoration>()
+          .color.isNotNull().isSameColorAs(expected);
+      });
+    }
+
+    doTest('plain', [], DesignVariables.light.bubble);
+    doTest('mentioned', [.mentioned], DesignVariables.light.bubbleMention);
+    doTest('wildcard-mentioned', [.streamWildcardMentioned],
+      DesignVariables.light.bubbleMention);
+  });
+
   group('Starred messages', () {
     testWidgets('unstarred message', (tester) async {
       final message = eg.streamMessage(flags: []);
@@ -2867,8 +2917,8 @@ void main() {
 
   group('EDITED/MOVED label and edit-message error status', () {
     void checkMarkersCount({required int edited, required int moved}) {
-      check(find.text('EDITED').evaluate()).length.equals(edited);
-      check(find.text('MOVED').evaluate()).length.equals(moved);
+      check(find.text('Edited').evaluate()).length.equals(edited);
+      check(find.text('Moved').evaluate()).length.equals(moved);
     }
 
     testWidgets('no edited or moved messages', (tester) async {
@@ -2898,7 +2948,7 @@ void main() {
     });
 
     void checkEditInProgress(WidgetTester tester) {
-      check(find.text('SAVING EDIT…')).findsOne();
+      check(find.text('Saving edit…')).findsOne();
       check(find.byType(LinearProgressIndicator)).findsOne();
       final opacityWidget = tester.widget<Opacity>(find.ancestor(
         of: find.byType(MessageContent),
@@ -2908,7 +2958,7 @@ void main() {
     }
 
     void checkEditNotInProgress(WidgetTester tester) {
-      check(find.text('SAVING EDIT…')).findsNothing();
+      check(find.text('Saving edit…')).findsNothing();
       check(find.byType(LinearProgressIndicator)).findsNothing();
       check(find.ancestor(
         of: find.byType(MessageContent),
@@ -2916,7 +2966,7 @@ void main() {
     }
 
     void checkEditFailed(WidgetTester tester) {
-      check(find.text('EDIT NOT SAVED')).findsOne();
+      check(find.text('Edit not saved')).findsOne();
       final opacityWidget = tester.widget<Opacity>(find.ancestor(
         of: find.byType(MessageContent),
         matching: find.byType(Opacity)));

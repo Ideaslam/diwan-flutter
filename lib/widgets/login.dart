@@ -17,13 +17,13 @@ import '../model/server_support.dart';
 import '../model/store.dart';
 import 'actions.dart';
 import 'button.dart';
+import 'canvas.dart';
 import 'dialog.dart';
 import 'home.dart';
 import 'icons.dart';
 import 'input.dart';
 import 'page.dart';
 import 'store.dart';
-import 'text.dart';
 import 'theme.dart';
 
 class _LoginSequenceRoute extends MaterialWidgetRoute<void> {
@@ -123,7 +123,7 @@ class AddAccountPage extends StatefulWidget {
   ///
   /// If this contains an example value, it must be one that has been reserved
   /// so that it cannot point to a real Zulip realm (nor any unknown other site).
-  /// The realm name `your-org` under zulipchat.com is reserved for this reason.
+  /// The domain example.com is reserved for this reason.
   /// See discussion:
   ///   https://chat.zulip.org/#narrow/channel/243-mobile-team/topic/flutter.3A.20login.20URL/near/1570347
   // TODO(i18n): In principle this should be translated, because it's trying to
@@ -131,7 +131,7 @@ class AddAccountPage extends StatefulWidget {
   //   tricky because of the need to have the example name reserved.
   //   Realistically that probably means we'll only ever translate this for
   //   at most a handful of languages, most likely none.
-  static const _serverUrlHint = 'your-org.zulipchat.com';
+  static const _serverUrlHint = 'your-org.example.com';
 
   @override
   State<AddAccountPage> createState() => _AddAccountPageState();
@@ -231,58 +231,53 @@ class _AddAccountPageState extends State<AddAccountPage> {
       ? null
       : error.message(zulipLocalizations);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(zulipLocalizations.loginAddAnAccountPageTitle),
-        bottom: _inProgress
-          ? const PreferredSize(preferredSize: Size.fromHeight(4),
-              child: LinearProgressIndicator(minHeight: 4)) // 4 restates default
-          : null),
-      body: SafeArea(
-        minimum: const EdgeInsets.all(8),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              // TODO(#111) Perhaps give tappable realm URL suggestions based on text typed so far
-              TextField(
-                controller: _controller,
-                onSubmitted: (value) => _onSubmitted(context),
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                textInputAction: TextInputAction.go,
-                onEditingComplete: () {
-                  // Repeat default implementation by clearing IME compose session…
-                  _controller.clearComposing();
-                  // …but leave out unfocusing the input in case more editing is needed.
-                },
-                style: filledInputTextStyle(designVariables),
-                decoration: baseFilledInputDecoration(designVariables)
-                  .copyWith(
-                    // TODO(#2183) follow design for label text
-                    //   (or don't use it here?)
-                    label: Text(zulipLocalizations.loginRealmUrlLabel),
-                    errorText: errorText,
-                    helperText: zulipLocalizations.loginRealmUrlHelperText,
-                    helperMaxLines: 4,
+    return CanvasCardPage(
+      title: zulipLocalizations.loginAddAnAccountPageTitle,
+      inProgress: _inProgress,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // TODO(#111) Perhaps give tappable realm URL suggestions based on text typed so far
+          TextField(
+            controller: _controller,
+            onSubmitted: (value) => _onSubmitted(context),
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            textInputAction: TextInputAction.go,
+            onEditingComplete: () {
+              // Repeat default implementation by clearing IME compose session…
+              _controller.clearComposing();
+              // …but leave out unfocusing the input in case more editing is needed.
+            },
+            style: filledInputTextStyle(designVariables),
+            decoration: baseFilledInputDecoration(designVariables)
+              .copyWith(
+                // TODO(#2183) follow design for label text
+                //   (or don't use it here?)
+                label: Text(zulipLocalizations.loginRealmUrlLabel),
+                errorText: errorText,
+                helperText: zulipLocalizations.loginRealmUrlHelperText,
+                helperMaxLines: 4,
 
-                    suffixIconConstraints: BoxConstraints.tight(ZulipIconButtonSize.large.surface),
-                    suffixIcon: ZulipIconButton(
-                      icon: ZulipIcons.help,
-                      tooltip: zulipLocalizations.loginRealmUrlHelpButton,
-                      onPressed: () => PlatformActions.launchUrl(context,
-                        Uri.parse('https://zulip.com/help/logging-in#find-the-zulip-log-in-url')),
-                      size: .large,
-                      backgroundWhenPressed: false,
-                    ),
-                    hintText: AddAccountPage._serverUrlHint,
-                  )),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: !_inProgress && errorText == null
-                  ? () => _onSubmitted(context)
-                  : null,
-                child: Text(zulipLocalizations.dialogContinue)),
-            ])))));
+                suffixIconConstraints: BoxConstraints.tight(ZulipIconButtonSize.large.surface),
+                suffixIcon: ZulipIconButton(
+                  icon: ZulipIcons.help,
+                  tooltip: zulipLocalizations.loginRealmUrlHelpButton,
+                  onPressed: () => PlatformActions.launchUrl(context,
+                    Uri.parse('https://zulip.com/help/logging-in#find-the-zulip-log-in-url')),
+                  size: .large,
+                  backgroundWhenPressed: false,
+                ),
+                hintText: AddAccountPage._serverUrlHint,
+              )),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: !_inProgress && errorText == null
+              ? () => _onSubmitted(context)
+              : null,
+            child: Text(zulipLocalizations.dialogContinue)),
+        ]));
   }
 }
 
@@ -448,7 +443,6 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     assert(!PerAccountStoreWidget.debugExistsOf(context));
-    final colorScheme = Theme.of(context).colorScheme;
     final zulipLocalizations = ZulipLocalizations.of(context);
 
     final externalAuthenticationMethods = widget.serverSettings.externalAuthenticationMethods;
@@ -456,49 +450,40 @@ class _LoginPageState extends State<LoginPage> {
     final ldapEnabled = widget.serverSettings.authenticationMethods.ldap;
     final showPasswordForm = emailAuthEnabled || ldapEnabled;
 
-    final loginContent = Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      if (showPasswordForm)
-        _UsernamePasswordForm(loginPageState: this),
-      if (externalAuthenticationMethods.isNotEmpty) ...[
+    final loginContent = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         if (showPasswordForm)
-          _AlternativeAuthDivider(),
-        ...externalAuthenticationMethods.map((method) {
-          final icon = method.displayIcon;
-          return OutlinedButton.icon(
-            style: ButtonStyle(
-              backgroundColor: WidgetStatePropertyAll(colorScheme.secondaryContainer),
-              foregroundColor: WidgetStatePropertyAll(colorScheme.onSecondaryContainer)),
-            icon: icon != null
-              ? Image.network(icon, width: 24, height: 24)
-              : null,
-            onPressed: !_inProgress
-              ? () => _beginWebAuth(method)
-              : null,
-            label: Text(
-              zulipLocalizations.signInWithFoo(method.displayName)));
-        }),
-      ],
-    ]);
+          _UsernamePasswordForm(loginPageState: this),
+        if (externalAuthenticationMethods.isNotEmpty) ...[
+          if (showPasswordForm)
+            _AlternativeAuthDivider(),
+          Column(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: externalAuthenticationMethods.map((method) {
+              final icon = method.displayIcon;
+              return OutlinedButton.icon(
+                icon: icon != null
+                  ? Image.network(icon, width: 24, height: 24)
+                  : null,
+                onPressed: !_inProgress
+                  ? () => _beginWebAuth(method)
+                  : null,
+                label: Text(
+                  zulipLocalizations.signInWithFoo(method.displayName)));
+            }).toList()),
+        ],
+      ]);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(zulipLocalizations.loginPageTitle),
-        bottom: _inProgress
-          ? const PreferredSize(preferredSize: Size.fromHeight(4),
-              child: LinearProgressIndicator(minHeight: 4)) // 4 restates default
-          : null),
-      body: SafeArea(
-        minimum: const EdgeInsets.symmetric(horizontal: 8),
-        bottom: false,
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.only(top: 8),
-            child: SafeArea(
-              minimum: const EdgeInsets.only(bottom: 8),
-              // TODO also detect vertical scroll gestures that start on the
-              //   left or the right of this box
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 400),
-                child: loginContent))))));
+    // TODO also detect vertical scroll gestures that start on the
+    //   left or the right of the card
+    return CanvasCardPage(
+      title: zulipLocalizations.loginPageTitle,
+      subtitle: widget.serverSettings.realmName,
+      inProgress: _inProgress,
+      child: loginContent);
   }
 }
 
@@ -641,9 +626,9 @@ class _UsernamePasswordFormState extends State<_UsernamePasswordForm> {
         helperText: kLayoutPinningHelperText,
         suffixIconConstraints: BoxConstraints.tight(ZulipIconButtonSize.large.surface),
         suffixIcon: ZulipIconButton(
-          icon: Icons.visibility,
+          icon: ZulipIcons.eye,
           isSelected: _obscurePassword,
-          selectedIcon: Icons.visibility_off,
+          selectedIcon: ZulipIcons.eye_off,
           tooltip: zulipLocalizations.loginHidePassword,
           onPressed: _handlePasswordVisibilityPress,
           size: .large,
@@ -652,15 +637,18 @@ class _UsernamePasswordFormState extends State<_UsernamePasswordForm> {
     return Form(
       // TODO(#110) Try to highlight CZO / Zulip Cloud realms in autofill
       child: AutofillGroup(
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          usernameField,
-          const SizedBox(height: 8),
-          passwordField,
-          const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: widget.loginPageState._inProgress ? null : _submit,
-            child: Text(zulipLocalizations.loginFormSubmitLabel)),
-        ])));
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            usernameField,
+            const SizedBox(height: 4),
+            passwordField,
+            const SizedBox(height: 4),
+            ElevatedButton(
+              onPressed: widget.loginPageState._inProgress ? null : _submit,
+              child: Text(zulipLocalizations.loginFormSubmitLabel)),
+          ])));
   }
 }
 
@@ -672,7 +660,7 @@ class _AlternativeAuthDivider extends StatelessWidget {
     final designVariables = DesignVariables.of(context);
 
     final divider = Expanded(
-      child: Divider(color: designVariables.loginOrDivider, thickness: 2));
+      child: Divider(color: designVariables.loginOrDivider, thickness: 1));
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -682,13 +670,14 @@ class _AlternativeAuthDivider extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           divider,
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(zulipLocalizations.loginMethodDivider,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: designVariables.loginOrDividerText,
-                height: 1.5,
-              ).merge(weightVariableTextStyle(context, wght: 600)))),
+                fontSize: 14,
+                height: 20 / 14,
+              ))),
           divider,
         ])));
   }

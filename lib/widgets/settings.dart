@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../generated/l10n/zulip_localizations.dart';
 import '../model/settings.dart';
 import 'app_bar.dart';
+import 'canvas.dart';
+import 'icons.dart';
 import 'page.dart';
 import 'store.dart';
+import 'theme.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -17,20 +20,62 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final zulipLocalizations = ZulipLocalizations.of(context);
-    return Scaffold(
+    return _SettingsScaffold(
       appBar: ZulipAppBar(
         title: Text(zulipLocalizations.settingsPageTitle)),
-      body: ListView(children: [
+      children: [
         const _ThemeSetting(),
-        const _BrowserPreferenceSetting(),
-        const _VisitFirstUnreadSetting(),
-        const _MarkReadOnScrollSetting(),
-        if (GlobalSettingsStore.experimentalFeatureFlags.isNotEmpty)
-          ListTile(
-            title: Text(zulipLocalizations.experimentalFeatureSettingsPageTitle),
-            onTap: () => Navigator.push(context,
-              ExperimentalFeaturesPage.buildRoute()))
-      ]));
+        WindowCard(child: Column(children: [
+          const _BrowserPreferenceSetting(),
+          const Divider(height: 1),
+          const _VisitFirstUnreadSetting(),
+          const Divider(height: 1),
+          const _MarkReadOnScrollSetting(),
+          if (GlobalSettingsStore.experimentalFeatureFlags.isNotEmpty) ...[
+            const Divider(height: 1),
+            ListTile(
+              title: Text(zulipLocalizations.experimentalFeatureSettingsPageTitle),
+              trailing: const _Chevron(),
+              onTap: () => Navigator.push(context,
+                ExperimentalFeaturesPage.buildRoute())),
+          ],
+        ])),
+      ]);
+  }
+}
+
+/// A page with a list of [WindowCard]s for groups of settings.
+class _SettingsScaffold extends StatelessWidget {
+  const _SettingsScaffold({required this.appBar, required this.children});
+
+  final PreferredSizeWidget appBar;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: DesignVariables.of(context).sidebar,
+      appBar: appBar,
+      body: SingleChildScrollView(
+        child: SafeArea(
+          minimum: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: children))))));
+  }
+}
+
+class _Chevron extends StatelessWidget {
+  const _Chevron();
+
+  @override
+  Widget build(BuildContext context) {
+    return Icon(ZulipIcons.chevron_right, size: 20,
+      color: DesignVariables.of(context).icon);
   }
 }
 
@@ -49,16 +94,16 @@ class _ThemeSetting extends StatelessWidget {
     return RadioGroup<ThemeSetting?>(
       groupValue: globalSettings.themeSetting,
       onChanged: (newValue) => _handleChange(context, newValue),
-      child: Column(
-        children: [
-          ListTile(title: Text(zulipLocalizations.themeSettingTitle)),
+      child: WindowCard(
+        label: zulipLocalizations.themeSettingTitle,
+        child: Column(children: [
           for (final themeSettingOption in [null, ...ThemeSetting.values])
             RadioListTile<ThemeSetting?>.adaptive(
               title: Text(ThemeSetting.displayName(
                 themeSetting: themeSettingOption,
                 zulipLocalizations: zulipLocalizations)),
               value: themeSettingOption),
-        ]));
+        ])));
   }
 }
 
@@ -78,8 +123,11 @@ class _BrowserPreferenceSetting extends StatelessWidget {
     final globalSettings = GlobalStoreWidget.settingsOf(context);
     final openLinksWithInAppBrowser =
       globalSettings.effectiveBrowserPreference == BrowserPreference.inApp;
+    final designVariables = DesignVariables.of(context);
     return SwitchListTile.adaptive(
       title: Text(zulipLocalizations.openLinksWithInAppBrowser),
+      activeThumbColor: designVariables.onInk,
+      activeTrackColor: designVariables.ink,
       value: openLinksWithInAppBrowser,
       onChanged: (newValue) => _handleChange(context, newValue));
   }
@@ -96,6 +144,7 @@ class _VisitFirstUnreadSetting extends StatelessWidget {
       title: Text(zulipLocalizations.initialAnchorSettingTitle),
       subtitle: Text(VisitFirstUnreadSettingPage._valueDisplayName(
         globalSettings.visitFirstUnread, zulipLocalizations: zulipLocalizations)),
+      trailing: const _Chevron(),
       onTap: () => Navigator.push(context,
         VisitFirstUnreadSettingPage.buildRoute()));
   }
@@ -131,19 +180,20 @@ class VisitFirstUnreadSettingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final zulipLocalizations = ZulipLocalizations.of(context);
     final globalSettings = GlobalStoreWidget.settingsOf(context);
-    return Scaffold(
+    return _SettingsScaffold(
       appBar: AppBar(title: Text(zulipLocalizations.initialAnchorSettingTitle)),
-      body: RadioGroup<VisitFirstUnreadSetting>(
+      children: [RadioGroup<VisitFirstUnreadSetting>(
         groupValue: globalSettings.visitFirstUnread,
         onChanged: (newValue) => _handleChange(context, newValue),
-        child: Column(children: [
-          ListTile(title: Text(zulipLocalizations.initialAnchorSettingDescription)),
-          for (final value in VisitFirstUnreadSetting.values)
-            RadioListTile<VisitFirstUnreadSetting>.adaptive(
-              title: Text(_valueDisplayName(value,
-                zulipLocalizations: zulipLocalizations)),
-              value: value),
-        ])));
+        child: WindowCard(
+          label: zulipLocalizations.initialAnchorSettingDescription,
+          child: Column(children: [
+            for (final value in VisitFirstUnreadSetting.values)
+              RadioListTile<VisitFirstUnreadSetting>.adaptive(
+                title: Text(_valueDisplayName(value,
+                  zulipLocalizations: zulipLocalizations)),
+                value: value),
+          ])))]);
   }
 }
 
@@ -158,6 +208,7 @@ class _MarkReadOnScrollSetting extends StatelessWidget {
       title: Text(zulipLocalizations.markReadOnScrollSettingTitle),
       subtitle: Text(MarkReadOnScrollSettingPage._valueDisplayName(
         globalSettings.markReadOnScroll, zulipLocalizations: zulipLocalizations)),
+      trailing: const _Chevron(),
       onTap: () => Navigator.push(context,
         MarkReadOnScrollSettingPage.buildRoute()));
   }
@@ -204,24 +255,25 @@ class MarkReadOnScrollSettingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final zulipLocalizations = ZulipLocalizations.of(context);
     final globalSettings = GlobalStoreWidget.settingsOf(context);
-    return Scaffold(
+    return _SettingsScaffold(
       appBar: AppBar(title: Text(zulipLocalizations.markReadOnScrollSettingTitle)),
-      body: RadioGroup<MarkReadOnScrollSetting>(
+      children: [RadioGroup<MarkReadOnScrollSetting>(
         groupValue: globalSettings.markReadOnScroll,
         onChanged: (newValue) => _handleChange(context, newValue),
-        child: Column(children: [
-          ListTile(title: Text(zulipLocalizations.markReadOnScrollSettingDescription)),
-          for (final value in MarkReadOnScrollSetting.values)
-            RadioListTile<MarkReadOnScrollSetting>.adaptive(
-              title: Text(_valueDisplayName(value,
-                zulipLocalizations: zulipLocalizations)),
-              subtitle: () {
-                final result = _valueDescription(value,
-                  zulipLocalizations: zulipLocalizations);
-                return result == null ? null : Text(result);
-              }(),
-              value: value),
-        ])));
+        child: WindowCard(
+          label: zulipLocalizations.markReadOnScrollSettingDescription,
+          child: Column(children: [
+            for (final value in MarkReadOnScrollSetting.values)
+              RadioListTile<MarkReadOnScrollSetting>.adaptive(
+                title: Text(_valueDisplayName(value,
+                  zulipLocalizations: zulipLocalizations)),
+                subtitle: () {
+                  final result = _valueDescription(value,
+                    zulipLocalizations: zulipLocalizations);
+                  return result == null ? null : Text(result);
+                }(),
+                value: value),
+          ])))]);
   }
 }
 
@@ -238,17 +290,20 @@ class ExperimentalFeaturesPage extends StatelessWidget {
     final globalSettings = GlobalStoreWidget.settingsOf(context);
     final flags = GlobalSettingsStore.experimentalFeatureFlags;
     assert(flags.isNotEmpty);
-    return Scaffold(
+    final designVariables = DesignVariables.of(context);
+    return _SettingsScaffold(
       appBar: AppBar(
         title: Text(zulipLocalizations.experimentalFeatureSettingsPageTitle)),
-      body: Column(children: [
-        ListTile(
-          title: Text(zulipLocalizations.experimentalFeatureSettingsWarning)),
-        for (final flag in flags)
-          SwitchListTile.adaptive(
-            title: Text(flag.name), // no i18n; these are developer-facing settings
-            value: globalSettings.getBool(flag),
-            onChanged: (value) => globalSettings.setBool(flag, value)),
-      ]));
+      children: [WindowCard(
+        label: zulipLocalizations.experimentalFeatureSettingsWarning,
+        child: Column(children: [
+          for (final flag in flags)
+            SwitchListTile.adaptive(
+              title: Text(flag.name), // no i18n; these are developer-facing settings
+              activeThumbColor: designVariables.onInk,
+              activeTrackColor: designVariables.ink,
+              value: globalSettings.getBool(flag),
+              onChanged: (value) => globalSettings.setBool(flag, value)),
+        ]))]);
   }
 }

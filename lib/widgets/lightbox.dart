@@ -202,7 +202,7 @@ class _LightboxPageLayoutState extends State<_LightboxPageLayout> {
         title: Row(children: [
           Avatar(
             size: 36,
-            borderRadius: 36 / 8,
+            borderRadius: 8,
             userId: widget.message.senderId,
             replaceIfMuted: false,
           ),

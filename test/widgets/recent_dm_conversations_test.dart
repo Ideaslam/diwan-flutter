@@ -153,8 +153,8 @@ void main() {
             matching: find.byType(AvatarShape),
           ));
         check(shape)
-          ..size.equals(32)
-          ..borderRadius.equals(3);
+          ..size.equals(36)
+          ..borderRadius.equals(8);
 
         switch (narrow.otherRecipientIds) {
           case []:                // self-1:1

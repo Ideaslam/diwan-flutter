@@ -186,7 +186,7 @@ class _SetStatusPageState extends State<SetStatusPage> {
       ),
       body: SafeArea(
         bottom: false,
-        minimum: EdgeInsets.symmetric(horizontal: 8),
+        minimum: EdgeInsets.symmetric(horizontal: 12),
         child: Column(children: [
           Padding(
             padding: const EdgeInsetsDirectional.only(
@@ -276,17 +276,19 @@ class _ActionButton extends StatelessWidget {
       onPressed: onPressed,
       style: IconButton.styleFrom(
         splashFactory: NoSplash.splashFactory,
-        foregroundColor: designVariables.icon,
+        minimumSize: const Size.square(44),
+        foregroundColor: designVariables.title,
+        disabledForegroundColor: designVariables.onInkDisabled,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         padding: EdgeInsets.symmetric(vertical: 6, horizontal: 8)),
       child: Row(
         spacing: 4,
         children: [
-          Icon(icon, size: 24),
+          Icon(icon, size: 20),
           Text(label,
             style: TextStyle(
-              fontSize: 20,
-              height: 30 / 20,
+              fontSize: 16,
+              height: 22 / 16,
             ).merge(weightVariableTextStyle(context, wght: 600))),
         ]));
   }
@@ -309,13 +311,13 @@ class StatusSuggestionsListEntry extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 7, horizontal: 8),
+        padding: EdgeInsets.symmetric(vertical: 11, horizontal: 8),
         child: Row(
-          spacing: 8,
+          spacing: 12,
           children: [
             UserStatusEmoji(emoji: status.emoji!, size: 24),
             Flexible(child: Text(status.text!,
-              style: TextStyle(fontSize: 19, height: 24 / 19),
+              style: TextStyle(fontSize: 16, height: 22 / 16),
               maxLines: 1,
               overflow: TextOverflow.ellipsis)),
           ])),

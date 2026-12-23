@@ -136,14 +136,21 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/Inter/OFL.txt
     - assets/KaTeX/LICENSE
     - assets/Noto_Color_Emoji/LICENSE
     - assets/Pygments/AUTHORS.txt
     - assets/Pygments/LICENSE.txt
+    - assets/Readex_Pro/OFL.txt
     - assets/Source_Code_Pro/LICENSE.md
-    - assets/Source_Sans_3/LICENSE.md
 
   fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/Inter/Inter.ttf
+        - asset: assets/Inter/Inter-Italic.ttf
+          style: italic
+
     # KaTeX's custom fonts.
     - family: KaTeX_AMS
       fonts:
@@ -228,16 +235,16 @@ flutter:
       fonts:
         - asset: assets/Noto_Color_Emoji/Noto-COLRv1.ttf
 
+    # For Arabic.  The weight axis is changed from upstream,
+    # to look right beside Inter; see tools/fonts/remap-readex-pro.py .
+    - family: Readex Pro
+      fonts:
+        - asset: assets/Readex_Pro/ReadexPro.ttf
+
     - family: Source Code Pro
       fonts:
         - asset: assets/Source_Code_Pro/SourceCodeVF-Upright.otf
         - asset: assets/Source_Code_Pro/SourceCodeVF-Italic.otf
-          style: italic
-
-    - family: Source Sans 3
-      fonts:
-        - asset: assets/Source_Sans_3/SourceSans3VF-Upright.otf
-        - asset: assets/Source_Sans_3/SourceSans3VF-Italic.otf
           style: italic
 
     # Zulip's custom icons.  To use or edit, see class ZulipIcons.
@@ -248,7 +255,7 @@ flutter:
     # If adding a font, remember to account for its license in lib/licenses.dart.
 
 patrol:
-  app_name: Zulip
+  app_name: Diwan
   android:
     package_name: com.zulipmobile
   ios:

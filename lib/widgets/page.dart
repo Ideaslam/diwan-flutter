@@ -274,8 +274,8 @@ class PageBodyEmptyContentPlaceholder extends StatelessWidget {
 
     return TextStyle(
       color: designVariables.labelSearchPrompt,
-      fontSize: 22,
-      height: 1.30,
+      fontSize: 19,
+      height: 26 / 19,
     ).merge(weightVariableTextStyle(context, wght: 600));
   }
 
@@ -298,9 +298,9 @@ class PageBodyEmptyContentPlaceholder extends StatelessWidget {
 
     return TextStyle(
       color: designVariables.labelSearchPrompt,
-      fontSize: 17,
-      height: 23 / 17,
-    ).merge(weightVariableTextStyle(context, wght: 500));
+      fontSize: 16,
+      height: 22 / 16,
+    ).merge(weightVariableTextStyle(context));
   }
 
   Widget? _buildMessage(BuildContext context) {

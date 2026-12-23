@@ -5,7 +5,6 @@ import '../api/route/messages.dart';
 import '../generated/l10n/zulip_localizations.dart';
 import 'action_sheet.dart';
 import 'actions.dart';
-import 'color.dart';
 import 'profile.dart';
 import 'store.dart';
 import 'text.dart';
@@ -159,14 +158,14 @@ class ReadReceiptsUserItem extends StatelessWidget {
       onTap: () => _onPressed(context),
       splashFactory: NoSplash.splashFactory,
       overlayColor: WidgetStateColor.fromMap({
-        WidgetState.pressed: designVariables.contextMenuItemBg.withFadedAlpha(0.20),
+        WidgetState.pressed: designVariables.bgMenuButtonActive,
       }),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(spacing: 8, children: [
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: Row(spacing: 12, children: [
           Avatar(
-            size: 32,
-            borderRadius: 3,
+            size: 36,
+            borderRadius: 8,
             backgroundColor: designVariables.bgContextMenu,
             userId: userId),
           Flexible(
@@ -174,8 +173,8 @@ class ReadReceiptsUserItem extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 17,
-                height: 17 / 17,
+                fontSize: 16,
+                height: 22 / 16,
                 color: designVariables.textMessage,
               ).merge(weightVariableTextStyle(context, wght: 500)),
               store.userDisplayName(userId))),

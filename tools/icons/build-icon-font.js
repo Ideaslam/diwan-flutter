@@ -52,6 +52,10 @@ async function main() {
 
         types: ['ttf'],
         css: false,
+
+        // Our icons are drawn at 24px. Without this, that would also be the font's
+        // units-per-em, and the outlines would get rounded to that coarse grid.
+        fontHeight: 1024,
         // Useful for debugging:
         //   html: true,
       },

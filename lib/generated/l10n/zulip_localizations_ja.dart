@@ -10,7 +10,7 @@ class ZulipLocalizationsJa extends ZulipLocalizations {
   ZulipLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get aboutPageTitle => 'Zulipについて';
+  String get aboutPageTitle => 'Diwanについて';
 
   @override
   String get aboutPageAppVersion => 'アプリのバージョン';
@@ -24,6 +24,13 @@ class ZulipLocalizationsJa extends ZulipLocalizations {
 
   @override
   String get aboutPageOpenSourceLicenses => 'オープンソースライセンス';
+
+  @override
+  String get aboutPageBasedOnZulip => 'Based on Zulip';
+
+  @override
+  String get aboutPageCredit =>
+      'Diwan is made from the open-source Zulip mobile app, under the Apache License 2.0.';
 
   @override
   String get chooseAccountPageTitle => 'アカウントを選択';
@@ -82,7 +89,7 @@ class ZulipLocalizationsJa extends ZulipLocalizations {
 
   @override
   String get permissionsDeniedCameraAccess =>
-      '画像をアップロードするには、[設定] でZulipに追加の権限を付与してください。';
+      '画像をアップロードするには、[設定] でDiwanに追加の権限を付与してください。';
 
   @override
   String get actionSheetOptionSubscribe => 'チャンネルに参加';
@@ -422,15 +429,15 @@ class ZulipLocalizationsJa extends ZulipLocalizations {
   }
 
   @override
-  String get errorConnectingToServerShort => 'Zulip への接続でエラーが発生しました。再試行中…';
+  String get errorConnectingToServerShort => 'Diwan への接続でエラーが発生しました。再試行中…';
 
   @override
   String errorConnectingToServerDetails(String serverUrl, String error) {
-    return 'Zulip（$serverUrl）への接続でエラーが発生しました。再試行します：\n\n$error';
+    return 'Diwan（$serverUrl）への接続でエラーが発生しました。再試行します：\n\n$error';
   }
 
   @override
-  String get errorHandlingEventTitle => 'Zulip のイベント処理でエラーが発生しました。再接続を試行しています…';
+  String get errorHandlingEventTitle => 'Diwan のイベント処理でエラーが発生しました。再接続を試行しています…';
 
   @override
   String errorHandlingEventDetails(
@@ -438,7 +445,7 @@ class ZulipLocalizationsJa extends ZulipLocalizations {
     String error,
     String event,
   ) {
-    return 'Zulip（$serverUrl）からのイベント処理でエラーが発生しました。再試行します。\n\nエラー：$error\n\nイベント：$event';
+    return 'Diwan（$serverUrl）からのイベント処理でエラーが発生しました。再試行します。\n\nエラー：$error\n\nイベント：$event';
   }
 
   @override
@@ -670,7 +677,7 @@ class ZulipLocalizationsJa extends ZulipLocalizations {
 
   @override
   String get emptyMessageListSelfDmMessage =>
-      'このスペースは、自分用のメモやZulipの機能を試すために活用してください。';
+      'このスペースは、自分用のメモやDiwanの機能を試すために活用してください。';
 
   @override
   String emptyMessageListDm(String person) {
@@ -781,11 +788,11 @@ class ZulipLocalizationsJa extends ZulipLocalizations {
   String get loginAddAnAccountPageTitle => 'アカウントを追加';
 
   @override
-  String get loginRealmUrlLabel => 'あなたのZulip組織のURL';
+  String get loginRealmUrlLabel => 'あなたのDiwan組織のURL';
 
   @override
   String get loginRealmUrlHelperText =>
-      'This is the address you would use to open Zulip in a browser.';
+      'This is the address you would use to open Diwan in a browser.';
 
   @override
   String get loginRealmUrlHelpButton => 'Help';
@@ -837,17 +844,17 @@ class ZulipLocalizationsJa extends ZulipLocalizations {
     String zulipVersion,
     String minAllowedZulipVersion,
   ) {
-    return '$url で動作している Zulip Server $zulipVersion はサポート対象外です。サポートされる最小バージョンは Zulip Server $minAllowedZulipVersion です。';
+    return '$url で動作している Diwan Server $zulipVersion はサポート対象外です。サポートされる最小バージョンは Diwan Server $minAllowedZulipVersion です。';
   }
 
   @override
   String serverCompatBannerAdminMessage(String url, String zulipVersion) {
-    return '$url で稼働中の Zulip Server $zulipVersion はサポート対象外です。速やかにサーバーをアップグレードしてください。';
+    return '$url で稼働中の Diwan Server $zulipVersion はサポート対象外です。速やかにサーバーをアップグレードしてください。';
   }
 
   @override
   String serverCompatBannerUserMessage(String url, String zulipVersion) {
-    return '$url で稼働中の Zulip Server $zulipVersion はサポート対象外です。アップグレードについてサーバー管理者にお問い合わせください。';
+    return '$url で稼働中の Diwan Server $zulipVersion はサポート対象外です。アップグレードについてサーバー管理者にお問い合わせください。';
   }
 
   @override
@@ -1356,7 +1363,7 @@ class ZulipLocalizationsJa extends ZulipLocalizations {
 
   @override
   String get experimentalFeatureSettingsWarning =>
-      'これらのオプションは、まだ開発中で未完成の機能を有効にします。正常に動作しない場合や、アプリの他の部分に不具合を引き起こす可能性があります。\n\nこの設定は、Zulip の開発に携わる人が試験的に利用することを目的としています。';
+      'これらのオプションは、まだ開発中で未完成の機能を有効にします。正常に動作しない場合や、アプリの他の部分に不具合を引き起こす可能性があります。\n\nこの設定は、Diwan の開発に携わる人が試験的に利用することを目的としています。';
 
   @override
   String get errorNotificationOpenTitle => '通知を開けませんでした';
@@ -1397,7 +1404,7 @@ class ZulipLocalizationsJa extends ZulipLocalizations {
   String get scrollToBottomTooltip => '最下部へ移動';
 
   @override
-  String get zulipAppTitle => 'Zulip';
+  String get zulipAppTitle => 'Diwan';
 
   @override
   String get topicListEmptyPlaceholderHeader => 'トピックはまだありません。';

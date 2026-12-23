@@ -51,14 +51,14 @@ void main() {
 
         final textScaler = TextScaler.linear(textScaleFactorVariants.currentValue!)
           .clamp(maxScaleFactor: 1.5);
-        final expectedButtonHeight = max(forSizeVariant(24.0, 28.0), // configured min height
-          (textScaler.scale(forSizeVariant(16, 17) * forSizeVariant(1, 1.20)).roundToDouble() // text height
+        final expectedButtonHeight = max(forSizeVariant(28.0, 32.0), // configured min height
+          (textScaler.scale(forSizeVariant(14, 15) * forSizeVariant(1, 1.20)).roundToDouble() // text height
           + 4 + 4)); // vertical padding
 
         // Rounded rectangle paints with the intended height…
         final expectedRRect = RRect.fromLTRBR(
           0, 0, // zero relative to the position at this paint step
-          size.width, expectedButtonHeight, Radius.circular(forSizeVariant(6, 4)));
+          size.width, expectedButtonHeight, const Radius.circular(8));
         check(renderObject).legacyMatcher(
           // `paints` isn't a [Matcher] so we wrap it with `equals`;
           // awkward but it works
@@ -176,7 +176,7 @@ void main() {
   });
 
   group('ZulipIconButton', () {
-    testWidgets('default (medium): occupies a 40px square', (tester) async {
+    testWidgets('default (medium): occupies a 44px square', (tester) async {
       addTearDown(testBinding.reset);
 
       await tester.pumpWidget(TestZulipApp(
@@ -189,7 +189,7 @@ void main() {
 
       final element = tester.element(find.byType(ZulipIconButton));
       final renderObject = element.renderObject as RenderBox;
-      check(renderObject).size.equals(Size.square(40));
+      check(renderObject).size.equals(Size.square(44));
     });
 
     testWidgets('large: occupies a 48px square', (tester) async {

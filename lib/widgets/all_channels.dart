@@ -10,6 +10,7 @@ import 'action_sheet.dart';
 import 'actions.dart';
 import 'app_bar.dart';
 import 'button.dart';
+import 'canvas.dart';
 import 'icons.dart';
 import 'message_list.dart';
 import 'page.dart';
@@ -69,7 +70,6 @@ class AllChannelsPageBody extends StatelessWidget {
         // the bottom inset will be consumed by a different sliver after this one
         removeBottom: true,
         child: SliverSafeArea(
-          minimum: EdgeInsetsDirectional.only(start: 8).resolve(Directionality.of(context)),
           sliver: SliverList.builder(
             itemCount: items.length,
             itemBuilder: (context, i) =>
@@ -98,30 +98,28 @@ class AllChannelsListEntry extends StatelessWidget {
     final Subscription? subscription = channel is Subscription ? channel : null;
     final hasContentAccess = store.selfHasContentAccess(channel);
 
-    return InkWell(
+    return ListRow(
       onTap: !hasContentAccess ? null : () => Navigator.push(context,
         MessageListPage.buildRoute(context: context,
           narrow: ChannelNarrow(channel.streamId))),
       onLongPress: () => showChannelActionSheet(context, channelId: channel.streamId),
-      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44),
-        child: Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 12),
-          child: Row(spacing: 6, children: [
-            Icon(
-              size: 20,
-              color: colorSwatchFor(context, subscription).iconOnPlainBackground,
-              iconDataForStream(channel)),
-            Expanded(
-              child: Text(
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: designVariables.textMessage,
-                  fontSize: 17,
-                  height: 20 / 17,
-                ).merge(weightVariableTextStyle(context, wght: 600)),
-                channel.name)),
-            if (hasContentAccess) _SubscribeToggle(channel: channel),
-          ]))));
+      child: Row(spacing: 10, children: [
+        Icon(
+          size: 20,
+          color: colorSwatchFor(context, subscription).iconOnPlainBackground,
+          iconDataForStream(channel)),
+        Expanded(
+          child: Text(
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: designVariables.textMessage,
+              fontSize: 16,
+              height: 20 / 16,
+            ).merge(weightVariableTextStyle(context, wght: 500)),
+            channel.name)),
+        if (hasContentAccess) _SubscribeToggle(channel: channel),
+      ]));
   }
 }
 

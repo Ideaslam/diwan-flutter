@@ -75,6 +75,10 @@ extension AnimationChecks<T> on Subject<Animation<T>> {
 // From 'package:flutter/painting.dart'.
 //
 
+extension DecoratedBoxChecks on Subject<DecoratedBox> {
+  Subject<Decoration> get decoration => has((x) => x.decoration, 'decoration');
+}
+
 extension BoxDecorationChecks on Subject<BoxDecoration> {
   Subject<Color?> get color => has((x) => x.color, 'color');
 }

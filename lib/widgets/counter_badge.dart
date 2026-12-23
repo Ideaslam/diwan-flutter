@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import 'store.dart';
 import 'text.dart';
 import 'theme.dart';
 
@@ -17,68 +16,40 @@ class CounterBadge extends StatelessWidget {
     this.style = CounterBadgeStyle.other,
     required this.kind,
     required this.count,
-    required this.channelIdForBackground,
-  }) :
-       // The API is awkward for callers who want [CounterBadgeKind.quantity] --
-       // they're required to pass null for an irrelevant param --
-       //   https://github.com/zulip/zulip-flutter/pull/1999#discussion_r2663221201
-       // But [channelIdForBackground] has a TODO for being removed,
-       // and that'll resolve the awkwardness.
-       assert(!(kind == CounterBadgeKind.quantity && channelIdForBackground != null));
+  });
 
   final CounterBadgeStyle style;
   final CounterBadgeKind kind;
   final int count;
 
-  /// An optional [Subscription.streamId], for a channel-colorized background.
-  ///
-  /// Useful when this counter represents unreads in one specific channel.
-  ///
-  /// If null, the default neutral background will be used.
-  // TODO remove; the Figma doesn't use this anymore.
-  final int? channelIdForBackground;
-
   @override
   Widget build(BuildContext context) {
-    final store = PerAccountStoreWidget.of(context);
     final designVariables = DesignVariables.of(context);
 
-    final Color textColor;
-    final Color backgroundColor;
-    if (channelIdForBackground != null) {
-      textColor = designVariables.unreadCountBadgeTextForChannel;
-
-      final subscription = store.subscriptions[channelIdForBackground!];
-      final swatch = colorSwatchFor(context, subscription);
-      backgroundColor = swatch.unreadCountBadgeBackground;
-    } else {
-      textColor = switch (kind) {
-        CounterBadgeKind.unread => designVariables.labelCounterUnread,
-        CounterBadgeKind.quantity => designVariables.labelCounterQuantity,
-      };
-      backgroundColor = designVariables.bgCounterUnread;
-    }
+    final textColor = switch (kind) {
+      CounterBadgeKind.unread => designVariables.labelCounterUnread,
+      CounterBadgeKind.quantity => designVariables.labelCounterQuantity,
+    };
 
     final padding = switch (style) {
       CounterBadgeStyle.mainMenu =>
-        const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+        const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       CounterBadgeStyle.other =>
-        const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
     };
 
-    final double wght = switch ((style, kind)) {
-      (CounterBadgeStyle.mainMenu, CounterBadgeKind.unread  ) => 600,
-      (CounterBadgeStyle.mainMenu, CounterBadgeKind.quantity) => 500,
-      (CounterBadgeStyle.other,    CounterBadgeKind.unread  ) => 500,
-      (CounterBadgeStyle.other,    CounterBadgeKind.quantity) => 500,
+    final double wght = switch (kind) {
+      CounterBadgeKind.unread   => 600,
+      CounterBadgeKind.quantity => 500,
     };
 
     Widget result = Padding(
       padding: padding,
       child: Text(
+        textAlign: TextAlign.center,
         style: TextStyle(
-          fontSize: 16,
-          height: (16 / 16),
+          fontSize: 13,
+          height: (16 / 13),
           color: textColor,
         ).merge(weightVariableTextStyle(context, wght: wght)),
         count.toString()));
@@ -87,10 +58,12 @@ class CounterBadge extends StatelessWidget {
       case CounterBadgeKind.unread:
         result = DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(5),
-            color: backgroundColor,
+            borderRadius: BorderRadius.circular(10),
+            color: designVariables.bgCounterUnread,
           ),
-          child: result);
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 20),
+            child: result));
       case CounterBadgeKind.quantity:
         // no decoration
     }

@@ -44,10 +44,10 @@ InputDecoration baseFilledInputDecoration(DesignVariables designVariables) {
     errorStyle: TextStyle(color: designVariables.contextMenuItemTextDanger),
     isDense: true,
     contentPadding: EdgeInsets.symmetric(
-      vertical: 8,
+      vertical: 11,
       // Subtracting 4 pixels to account for the internal
       // 4-pixel horizontal padding (_kInputExtraPadding in InputDecorator).
-      horizontal: 10 - 4,
+      horizontal: 12 - 4,
     ),
     filled: true,
     fillColor: designVariables.bgSearchInput,
@@ -62,7 +62,7 @@ InputDecoration baseFilledInputDecoration(DesignVariables designVariables) {
     // the extra space is not reserved.
     // TODO(#2183) revisit if changing
     border: UnderlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(8),
       borderSide: BorderSide.none));
 }
 
@@ -70,10 +70,8 @@ InputDecoration baseFilledInputDecoration(DesignVariables designVariables) {
 ///
 /// This is intended to be paired with [baseFilledInputDecoration].
 TextStyle filledInputTextStyle(DesignVariables designVariables) => TextStyle(
-  // Font size and height from
-  //   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=10806-25228&m=dev
-  fontSize: 19,
-  height: 26 / 19,
+  fontSize: 16,
+  height: 22 / 16,
 
   // https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=10867-99284&m=dev
   color: designVariables.textInput,
@@ -126,10 +124,10 @@ class PopupMenuList extends StatelessWidget {
   /// The vertical content padding.
   ///
   /// See [_verticalShadowInset], which is related.
-  static const _verticalPadding   = EdgeInsets.symmetric(vertical: 2);
+  static const _verticalPadding   = EdgeInsets.symmetric(vertical: 4);
 
   /// The horizontal content padding.
-  static const _horizontalPadding = EdgeInsets.symmetric(horizontal: 2);
+  static const _horizontalPadding = EdgeInsets.symmetric(horizontal: 4);
 
   /// How far the shadow effect should extend from the top and bottom
   /// of the viewport.
@@ -138,22 +136,17 @@ class PopupMenuList extends StatelessWidget {
   /// so that the first and last items can come to rest --
   /// and the first item initializes -- entirely out of the shaded area.
   ///
-  /// In this case the design calls for 2px content padding
-  /// and 8px shadow insets:
-  ///   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=3860-12988&m=dev
-  ///
-  /// To avoid shading a 2px strip of autocomplete-item content,
-  /// we choose 6px for this instead of 8px,
-  /// noticing that autocomplete items always pad their content by at least 4px.
+  /// Here that's 4px of [_verticalPadding] plus 4px within the items:
+  /// autocomplete items always pad their content by at least that much.
   /// (Touch feedback is still affected, but at least that's a temporary state.)
-  static const _verticalShadowInset = EdgeInsets.symmetric(vertical: 6);
+  static const _verticalShadowInset = EdgeInsets.symmetric(vertical: 8);
 
   static Color _backgroundColor(DesignVariables designVariables) =>
     designVariables.contextMenuBg;
 
   static OutlinedBorder _shape(DesignVariables designVariables) {
     return RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(6)),
+      borderRadius: BorderRadius.all(Radius.circular(12)),
       side: BorderSide(color: designVariables.contextMenuBorder));
   }
 
@@ -162,7 +155,7 @@ class PopupMenuList extends StatelessWidget {
   static ButtonStyle entryStyleAsButtonStyle(bool selected, {required DesignVariables designVariables}) {
     return ButtonStyle(
       padding: WidgetStatePropertyAll(EdgeInsetsDirectional.fromSTEB(4, 4, 8, 4)),
-      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(5))),
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
       side: selected
         // TODO should `selected` be handled as a [WidgetState]?
         ? WidgetStatePropertyAll(BorderSide(color: designVariables.borderMenuButtonSelected))

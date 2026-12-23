@@ -8,6 +8,7 @@ import 'package:zulip/model/actions.dart';
 import 'package:zulip/model/database.dart';
 import 'package:zulip/widgets/app.dart';
 import 'package:zulip/widgets/home.dart';
+import 'package:zulip/widgets/logo.dart';
 import 'package:zulip/widgets/page.dart';
 
 import '../example_data.dart' as eg;
@@ -250,6 +251,17 @@ void main() {
         .length.equals(expected ? 1 : 0);
     }
 
+    /// Check that the space above the logo and below [bottom] is about equal.
+    void checkLayoutCentered(WidgetTester tester, {required Finder bottom}) {
+      final screenHeight =
+        (tester.view.physicalSize / tester.view.devicePixelRatio).height;
+      final spaceAbove = tester.getRect(find.byType(DiwanLogo)).top
+        - tester.getRect(find.byType(AppBar)).bottom;
+      final spaceBelow = screenHeight - tester.getRect(bottom).bottom;
+      check(spaceAbove).isGreaterThan(0);
+      check(spaceBelow - spaceAbove).isCloseTo(0, 48);
+    }
+
     testWidgets('accounts list is scrollable when more than a screenful', (tester) async {
       final accounts = generateAccounts(15);
       await setupChooseAccountPage(tester, accounts: accounts);
@@ -277,30 +289,16 @@ void main() {
       checkAccountShown(account, expected: true);
       checkButtonShown(withText: buttonText, expected: true);
 
-      final screenHeight =
-        (tester.view.physicalSize / tester.view.devicePixelRatio).height;
-
-      check(tester.getRect(findAccount(account)))
-        ..top.isGreaterThan(1 / 3 * screenHeight)
-        ..bottom.isLessThan(2 / 3 * screenHeight);
-
-      check(tester.getRect(findButton(withText: buttonText)))
-        ..top.isGreaterThan(1 / 3 * screenHeight)
-        ..bottom.isLessThan(2 / 3 * screenHeight);
+      checkLayoutCentered(tester, bottom: findButton(withText: buttonText));
     });
 
-    testWidgets('with no accounts, the Add an Account button is centered', (tester) async {
+    testWidgets('with no accounts, the layout is centered', (tester) async {
       await setupChooseAccountPage(tester, accounts: []);
 
       const buttonText = 'Add an account';
       checkButtonShown(withText: buttonText, expected: true);
 
-      final screenHeight =
-        (tester.view.physicalSize / tester.view.devicePixelRatio).height;
-
-      check(tester.getRect(findButton(withText: buttonText)))
-        ..top.isGreaterThan(1 / 3 * screenHeight)
-        ..bottom.isLessThan(2 / 3 * screenHeight);
+      checkLayoutCentered(tester, bottom: findButton(withText: buttonText));
     });
 
     testWidgets('choosing an account clears the navigator stack', (tester) async {
@@ -371,7 +369,7 @@ void main() {
         await setupChooseAccountPage(tester, accounts: [account]);
 
         final findThreeDotsButton = find.descendant(
-          of: find.widgetWithText(Card, eg.selfAccount.realmUrl.toString()),
+          of: find.widgetWithText(ListTile, eg.selfAccount.realmUrl.toString()),
           matching: find.byIcon(Icons.adaptive.more));
 
         await tester.tap(findThreeDotsButton);

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter_color_models/flutter_color_models.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +10,7 @@ import '../generated/l10n/zulip_localizations.dart';
 import '../model/binding.dart';
 import '../model/database.dart';
 import '../model/message.dart';
+import '../model/content.dart';
 import '../model/message_list.dart';
 import '../model/narrow.dart';
 import '../model/store.dart';
@@ -39,36 +39,19 @@ import 'user.dart';
 /// Message-list styles that differ between light and dark themes.
 class MessageListTheme extends ThemeExtension<MessageListTheme> {
   static final light = MessageListTheme._(
-    dmRecipientHeaderBg: const HSLColor.fromAHSL(1, 46, 0.35, 0.93).toColor(),
-    labelTime: const HSLColor.fromAHSL(0.49, 0, 0, 0).toColor(),
-    senderBotIcon: const HSLColor.fromAHSL(1, 180, 0.08, 0.65).toColor(),
-    streamRecipientHeaderChevronRight: Colors.black.withValues(alpha: 0.3),
-
-    // From the Figma mockup at:
-    //   https://www.figma.com/file/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=132-9684
-    // See discussion about design at:
-    //   https://chat.zulip.org/#narrow/stream/243-mobile-team/topic/flutter.3A.20unread.20marker/near/1658008
-    // (Web uses a left-to-right gradient from hsl(217deg 64% 59%) to transparent,
-    // in both light and dark theme.)
-    unreadMarker: const HSLColor.fromAHSL(1, 227, 0.78, 0.59).toColor(),
-
-    unreadMarkerGap: Colors.white.withValues(alpha: 0.6),
+    dmRecipientHeaderBg: const Color(0xfff3f4f7),
+    labelTime: const Color(0xff666870),
+    senderBotIcon: const Color(0xff60626c),
+    streamRecipientHeaderChevronRight: Colors.black.withValues(alpha: 0.45),
+    unreadMarker: const Color(0xffce3922),
   );
 
   static final dark = MessageListTheme._(
-    dmRecipientHeaderBg: const HSLColor.fromAHSL(1, 46, 0.15, 0.2).toColor(),
-    labelTime: const HSLColor.fromAHSL(0.5, 0, 0, 1).toColor(),
-    senderBotIcon: const HSLColor.fromAHSL(1, 180, 0.05, 0.5).toColor(),
-    streamRecipientHeaderChevronRight: Colors.white.withValues(alpha: 0.3),
-
-    // 0.75 opacity from here:
-    //   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=807-33998&m=dev
-    // Discussion, some weeks after the discussion linked on the light variant:
-    //   https://github.com/zulip/zulip-flutter/pull/317#issuecomment-1784311663
-    // where Vlad includes screenshots that look like they're from there.
-    unreadMarker: const HSLColor.fromAHSL(0.75, 227, 0.78, 0.59).toColor(),
-
-    unreadMarkerGap: Colors.transparent,
+    dmRecipientHeaderBg: const Color(0xff282a2e),
+    labelTime: const Color(0xff9ea0a9),
+    senderBotIcon: const Color(0xffaeb0b7),
+    streamRecipientHeaderChevronRight: Colors.white.withValues(alpha: 0.45),
+    unreadMarker: const Color(0xffec6550),
   );
 
   MessageListTheme._({
@@ -77,7 +60,6 @@ class MessageListTheme extends ThemeExtension<MessageListTheme> {
     required this.senderBotIcon,
     required this.streamRecipientHeaderChevronRight,
     required this.unreadMarker,
-    required this.unreadMarkerGap,
   });
 
   /// The [MessageListTheme] from the context's active theme.
@@ -95,7 +77,6 @@ class MessageListTheme extends ThemeExtension<MessageListTheme> {
   final Color senderBotIcon;
   final Color streamRecipientHeaderChevronRight;
   final Color unreadMarker;
-  final Color unreadMarkerGap;
 
   @override
   MessageListTheme copyWith({
@@ -104,7 +85,6 @@ class MessageListTheme extends ThemeExtension<MessageListTheme> {
     Color? senderBotIcon,
     Color? streamRecipientHeaderChevronRight,
     Color? unreadMarker,
-    Color? unreadMarkerGap,
   }) {
     return MessageListTheme._(
       dmRecipientHeaderBg: dmRecipientHeaderBg ?? this.dmRecipientHeaderBg,
@@ -112,7 +92,6 @@ class MessageListTheme extends ThemeExtension<MessageListTheme> {
       senderBotIcon: senderBotIcon ?? this.senderBotIcon,
       streamRecipientHeaderChevronRight: streamRecipientHeaderChevronRight ?? this.streamRecipientHeaderChevronRight,
       unreadMarker: unreadMarker ?? this.unreadMarker,
-      unreadMarkerGap: unreadMarkerGap ?? this.unreadMarkerGap,
     );
   }
 
@@ -127,7 +106,6 @@ class MessageListTheme extends ThemeExtension<MessageListTheme> {
       senderBotIcon: Color.lerp(senderBotIcon, other.senderBotIcon, t)!,
       streamRecipientHeaderChevronRight: Color.lerp(streamRecipientHeaderChevronRight, other.streamRecipientHeaderChevronRight, t)!,
       unreadMarker: Color.lerp(unreadMarker, other.unreadMarker, t)!,
-      unreadMarkerGap: Color.lerp(unreadMarkerGap, other.unreadMarkerGap, t)!,
     );
   }
 }
@@ -453,34 +431,7 @@ class _MessageListPageState extends State<MessageListPage> implements MessageLis
 //   to customize by composition in a reasonable way.
 abstract class _MessageListAppBar {
   static AppBar build(BuildContext context, {required Narrow narrow}) {
-    final store = PerAccountStoreWidget.of(context);
-    final messageListTheme = MessageListTheme.of(context);
     final zulipLocalizations = ZulipLocalizations.of(context);
-
-    final Color? appBarBackgroundColor;
-    bool removeAppBarBottomBorder = false;
-    switch(narrow) {
-      case CombinedFeedNarrow():
-      case MentionsNarrow():
-      case StarredMessagesNarrow():
-      case KeywordSearchNarrow():
-        appBarBackgroundColor = null; // i.e., inherit
-
-      case ChannelNarrow(:final channelId):
-      case TopicNarrow(:final channelId):
-        final subscription = store.subscriptions[channelId];
-        appBarBackgroundColor =
-          colorSwatchFor(context, subscription).barBackground;
-        // All recipient headers will match this color; remove distracting line
-        // (but are recipient headers even needed for topic narrows?)
-        removeAppBarBottomBorder = true;
-
-      case DmNarrow():
-        appBarBackgroundColor = messageListTheme.dmRecipientHeaderBg;
-        // All recipient headers will match this color; remove distracting line
-        // (but are recipient headers even needed?)
-        removeAppBarBottomBorder = true;
-    }
 
     List<Widget> actions = [];
     switch (narrow) {
@@ -520,10 +471,6 @@ abstract class _MessageListAppBar {
       buildTitle: (willCenterTitle) =>
         MessageListAppBarTitle(narrow: narrow, willCenterTitle: willCenterTitle),
       actions: actions,
-      backgroundColor: appBarBackgroundColor,
-      shape: removeAppBarBottomBorder
-        ? const Border()
-        : null, // i.e., inherit
     );
   }
 }
@@ -593,7 +540,7 @@ class MessageListAppBarTitle extends StatelessWidget {
     if (stream != null) {
       icon = iconDataForStream(stream);
       iconColor = colorSwatchFor(context, store.subscriptions[stream.streamId])
-        .iconOnBarBackground;
+        .iconOnPlainBackground;
     }
 
     return Row(
@@ -603,8 +550,8 @@ class MessageListAppBarTitle extends StatelessWidget {
       //     https://github.com/zulip/zulip-flutter/pull/219#discussion_r1281024746
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(size: 16, color: iconColor, icon),
-        const SizedBox(width: 4),
+        Icon(size: 20, color: iconColor, icon),
+        const SizedBox(width: 6),
         Flexible(child: Text(
           stream?.name ?? zulipLocalizations.unknownChannelName)),
       ]);
@@ -616,8 +563,6 @@ class MessageListAppBarTitle extends StatelessWidget {
   }) {
     final store = PerAccountStoreWidget.of(context);
     final designVariables = DesignVariables.of(context);
-    // (We customize titleTextStyle for Zulip; see zulipThemeData.)
-    final titleTextStyle = Theme.of(context).appBarTheme.titleTextStyle!;
     final icon = stream == null ? null
       : iconDataForTopicVisibilityPolicy(
           store.topicVisibilityPolicy(stream.streamId, topic));
@@ -629,13 +574,17 @@ class MessageListAppBarTitle extends StatelessWidget {
             context: context,
             topic: topic,
             fontSize: 13,
-            color: titleTextStyle.color!),
-          style: TextStyle(fontSize: 13).merge(weightVariableTextStyle(context)))),
+            color: designVariables.labelTime),
+          style: TextStyle(
+            fontSize: 13,
+            height: 18 / 13,
+            color: designVariables.labelTime,
+          ).merge(weightVariableTextStyle(context)))),
         if (icon != null)
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 4),
             child: Icon(icon,
-              color: designVariables.title.withFadedAlpha(0.5), size: 14)),
+              color: designVariables.labelTime, size: 14)),
       ]);
   }
 
@@ -702,11 +651,15 @@ class MessageListAppBarTitle extends StatelessWidget {
                   someMessageIdInTopic: someMessage?.id);
               },
               child: Align(alignment: alignment,
-                child: _buildTopicRow(context, stream: stream, topic: topic))),
+                child: Padding(
+                  // Line up with the channel's name, after its icon.
+                  padding: EdgeInsetsDirectional.only(start: willCenterTitle ? 0 : 26),
+                  child: _buildTopicRow(context, stream: stream, topic: topic)))),
           ]);
 
       case DmNarrow(:var otherRecipientIds):
         final store = PerAccountStoreWidget.of(context);
+        final designVariables = DesignVariables.of(context);
         final alignment = willCenterTitle
           ? Alignment.center
           : AlignmentDirectional.centerStart;
@@ -716,9 +669,14 @@ class MessageListAppBarTitle extends StatelessWidget {
           child = Text(zulipLocalizations.dmsWithYourselfPageTitle);
         } else {
           final names = otherRecipientIds.map(store.userDisplayName);
-          // TODO show avatars
-          child = Text(
-            zulipLocalizations.dmsWithOthersPageTitle(names.join(', ')));
+          child = Row(mainAxisSize: MainAxisSize.min, spacing: 10, children: [
+            if (otherRecipientIds case [final userId])
+              Avatar(userId: userId, size: 30, borderRadius: 8)
+            else
+              Icon(ZulipIcons.two_person, size: 22, color: designVariables.icon),
+            // TODO(i18n): List formatting
+            Flexible(child: Text(names.join(', '))),
+          ]);
         }
 
         return SizedBox(
@@ -1448,7 +1406,10 @@ class _MessageListHistoryStart extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16.0),
-        child: Text(zulipLocalizations.noEarlierMessages))); // TODO use an icon
+        child: Text(zulipLocalizations.noEarlierMessages, // TODO use an icon
+          style: TextStyle(
+            fontSize: 14,
+            color: DesignVariables.of(context).labelTime))));
   }
 }
 
@@ -1503,20 +1464,28 @@ class ScrollToBottomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final designVariables = DesignVariables.of(context);
     final zulipLocalizations = ZulipLocalizations.of(context);
     return ValueListenableBuilder<bool>(
       valueListenable: visible,
       builder: (BuildContext context, bool value, Widget? child) {
         return (value && child != null) ? child : const SizedBox.shrink();
       },
-      // TODO: fix hardcoded values for size and style here
-      child: IconButton(
-        tooltip: zulipLocalizations.scrollToBottomTooltip,
-        icon: const Icon(Icons.expand_circle_down_rounded),
-        iconSize: 40,
-        // Web has the same color in light and dark mode.
-        color: const HSLColor.fromAHSL(0.5, 240, 0.96, 0.68).toColor(),
-        onPressed: _scrollToBottom));
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: IconButton(
+          tooltip: zulipLocalizations.scrollToBottomTooltip,
+          icon: const Icon(ZulipIcons.chevron_down),
+          iconSize: 24,
+          style: IconButton.styleFrom(
+            fixedSize: const Size.square(44),
+            foregroundColor: designVariables.ink,
+            backgroundColor: designVariables.mainBackground,
+            side: BorderSide(color: designVariables.borderBar),
+            elevation: 3,
+            shadowColor: Colors.black.withValues(alpha: 0.4),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+          onPressed: _scrollToBottom)));
   }
 }
 
@@ -1572,12 +1541,12 @@ class _TypingStatusWidgetState extends State<TypingStatusWidget> with PerAccount
     };
 
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 16, top: 2),
+      padding: const EdgeInsetsDirectional.only(start: _kMessageContentStart, top: 6),
       child: Text(text,
-        style: const TextStyle(
-          // Web has the same color in light and dark mode.
-          color: HslColor(0, 0, 53),
-          fontStyle: FontStyle.italic)));
+        style: TextStyle(
+          fontSize: 14,
+          height: 20 / 14,
+          color: DesignVariables.of(context).labelTime)));
   }
 }
 
@@ -1627,7 +1596,7 @@ class _MarkAsReadWidgetState extends State<MarkAsReadWidget> with PerAccountStor
     final unreadCount = unreadsModel!.countInNarrow(widget.narrow);
     final shouldHide = unreadCount == 0;
 
-    final messageListTheme = MessageListTheme.of(context);
+    final designVariables = DesignVariables.of(context);
 
     return IgnorePointer(
       ignoring: shouldHide,
@@ -1635,37 +1604,22 @@ class _MarkAsReadWidgetState extends State<MarkAsReadWidget> with PerAccountStor
         loading: _loading,
         hidden: shouldHide,
         child: SizedBox(width: double.infinity,
-          // Design referenced from:
-          //   https://www.figma.com/file/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?type=design&node-id=132-9684&mode=design&t=jJwHzloKJ0TMOG4M-0
           child: Padding(
-            // vertical padding adjusted for tap target height (48px) of button
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10 - ((48 - 38) / 2)),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                 splashFactory: NoSplash.splashFactory,
-                minimumSize: const Size.fromHeight(38),
-                textStyle:
-                  // Restate [FilledButton]'s default, which inherits from
-                  // [zulipTypography]…
-                  Theme.of(context).textTheme.labelLarge!
-                    // …then clobber some attributes to follow Figma:
-                    .merge(TextStyle(
-                      fontSize: 18,
-                      letterSpacing: proportionalLetterSpacing(context,
-                        kButtonTextLetterSpacingProportion, baseFontSize: 18),
-                      height: (23 / 18))
-                    .merge(weightVariableTextStyle(context, wght: 400))),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
+                minimumSize: const Size.fromHeight(44),
               ).copyWith(
                 // Give the buttons a constant color regardless of whether their
                 // state is disabled, pressed, etc.  We handle those states
                 // separately, via MarkAsReadAnimation.
-                foregroundColor: const WidgetStatePropertyAll(Colors.white),
-                iconColor: const WidgetStatePropertyAll(Colors.white),
-                backgroundColor: WidgetStatePropertyAll(messageListTheme.unreadMarker),
+                foregroundColor: WidgetStatePropertyAll(designVariables.ink),
+                iconColor: WidgetStatePropertyAll(designVariables.ink),
+                backgroundColor: WidgetStatePropertyAll(designVariables.soft),
               ),
               onPressed: _loading ? null : () => _handlePress(context),
-              icon: const Icon(ZulipIcons.message_checked),
+              icon: const Icon(ZulipIcons.message_checked, size: 20),
               label: Text(zulipLocalizations.markAllAsReadLabel))))));
   }
 }
@@ -1740,37 +1694,37 @@ class DateSeparator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // This makes the small-caps text vertically centered,
-    // to align with the vertically centered divider lines.
-    const textBottomPadding = 2.0;
+    return _DayLabel(timestamp: message.timestamp);
+  }
+}
 
+/// A small pill in the middle of the message list, naming a day.
+class _DayLabel extends StatelessWidget {
+  const _DayLabel({required this.timestamp});
+
+  final int timestamp;
+
+  @override
+  Widget build(BuildContext context) {
     final designVariables = DesignVariables.of(context);
-
-    final line = BorderSide(width: 0, color: designVariables.foreground);
-
-    // TODO(#681) use different color for DM messages
-    return ColoredBox(color: designVariables.bgMessageRegular,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-        child: Row(children: [
-          Expanded(
-            child: SizedBox(height: 0,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: line))))),
-          Padding(padding: const EdgeInsets.fromLTRB(2, 0, 2, textBottomPadding),
-            child: DateText(
-              fontSize: 16,
-              height: (16 / 16),
-              timestamp: message.timestamp)),
-          SizedBox(height: 0, width: 12,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: line)))),
-        ])),
-    );
+    // The strip is opaque because this can be a sticky header,
+    // with messages scrolling under it.
+    return ColoredBox(
+      color: designVariables.bgMessageRegular,
+      child: Center(
+        heightFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              shape: StadiumBorder(side: BorderSide(color: designVariables.borderBar))),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: DateText(
+                fontSize: 13,
+                height: 18 / 13,
+                wght: 500,
+                timestamp: timestamp))))));
   }
 }
 
@@ -1804,9 +1758,9 @@ class MessageItem extends StatelessWidget {
         },
         // TODO write tests for this padding logic
         if (isLastInFeed)
-          const SizedBox(height: 5)
+          const SizedBox(height: 4)
         else if (item.isLastInBlock)
-          const SizedBox(height: 11),
+          const SizedBox(height: 12),
       ]));
     if (item case MessageListMessageItem(:final message)) {
       child = _UnreadMarker(
@@ -1837,7 +1791,7 @@ class _UnreadMarker extends StatelessWidget {
           top: 0,
           start: 0,
           bottom: 0,
-          width: 4,
+          width: 3,
           child: AnimatedOpacity(
             opacity: isRead ? 0 : 1,
             // Web uses 2s and 0.3s durations, and a CSS ease-out curve.
@@ -1846,10 +1800,7 @@ class _UnreadMarker extends StatelessWidget {
             curve: Curves.easeOut,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: messageListTheme.unreadMarker,
-                border: BorderDirectional(start: BorderSide(
-                  width: 1,
-                  color: messageListTheme.unreadMarkerGap)))))),
+                color: messageListTheme.unreadMarker)))),
       ]);
   }
 }
@@ -1881,9 +1832,6 @@ class StreamMessageRecipientHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // For design specs, see:
-    //   https://www.figma.com/file/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=538%3A20849&mode=dev
-    //   https://github.com/zulip/zulip-mobile/issues/5511
     final store = PerAccountStoreWidget.of(context);
     final designVariables = DesignVariables.of(context);
     final messageListTheme = MessageListTheme.of(context);
@@ -1892,13 +1840,25 @@ class StreamMessageRecipientHeader extends StatelessWidget {
     final streamId = message.conversation.streamId;
     final topic = message.conversation.topic;
 
+    void showActionSheet() => showTopicActionSheet(context,
+      channelId: streamId,
+      topic: topic,
+      someMessageIdInTopic: message.id);
+
+    if (narrow is TopicNarrow) {
+      // The app bar already names the channel and topic.
+      return GestureDetector(
+        onLongPress: showActionSheet,
+        child: _DayLabel(timestamp: message.timestamp));
+    }
+
     final swatch = colorSwatchFor(context, store.subscriptions[streamId]);
     final backgroundColor = swatch.barBackground;
     final iconColor = swatch.iconOnBarBackground;
 
     final Widget streamWidget;
     if (!_containsDifferentChannels(narrow)) {
-      streamWidget = const SizedBox(width: 16);
+      streamWidget = const SizedBox(width: 12);
     } else {
       final stream = store.streams[streamId];
       final streamName = stream?.name
@@ -1915,25 +1875,19 @@ class StreamMessageRecipientHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Padding(
-              // Figma specifies 5px horizontal spacing around an icon that's
-              // 18x18 and includes 1px padding.  The icon SVG is flush with
-              // the edges, so make it 16x16 with 6px horizontal padding.
-              // Bottom padding added here to shift icon up to
-              // match alignment with text visually.
-              padding: const EdgeInsets.only(left: 6, right: 6, bottom: 3),
-              child: Icon(size: 16, color: iconColor,
+              padding: const EdgeInsetsDirectional.only(start: 10, end: 6),
+              child: Icon(size: 18, color: iconColor,
                 // A null [Icon.icon] makes a blank space.
                 stream != null ? iconDataForStream(stream) : null)),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 11),
+              padding: const EdgeInsets.symmetric(
+                vertical: _RecipientHeaderBar.verticalPadding),
               child: Text(streamName,
                 style: recipientHeaderTextStyle(context),
                 overflow: TextOverflow.ellipsis),
             ),
             Padding(
-              // Figma has 5px horizontal padding around an 8px wide icon.
-              // Icon is 16px wide here so horizontal padding is 1px.
-              padding: const EdgeInsets.symmetric(horizontal: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 3),
               child: Icon(size: 16,
                 color: messageListTheme.streamRecipientHeaderChevronRight,
                 ZulipIcons.chevron_right)),
@@ -1942,7 +1896,8 @@ class StreamMessageRecipientHeader extends StatelessWidget {
 
     final topicStyle = recipientHeaderTextStyle(context);
     final topicWidget = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 11),
+      padding: const EdgeInsets.symmetric(
+        vertical: _RecipientHeaderBar.verticalPadding),
       child: Row(
         children: [
           Flexible(
@@ -1964,19 +1919,11 @@ class StreamMessageRecipientHeader extends StatelessWidget {
         ]));
 
     return GestureDetector(
-      // When already in a topic narrow, disable tap interaction that would just
-      // push a MessageListPage for the same topic narrow.
-      // TODO(#1039) simplify by removing topic-narrow condition if we remove
-      //   recipient headers in topic narrows
-      onTap: narrow is TopicNarrow ? null
-        : () => Navigator.push(context,
-            MessageListPage.buildRoute(context: context,
-              narrow: TopicNarrow.ofMessage(message))),
-      onLongPress: () => showTopicActionSheet(context,
-        channelId: streamId,
-        topic: topic,
-        someMessageIdInTopic: message.id),
-      child: ColoredBox(
+      onTap: () => Navigator.push(context,
+        MessageListPage.buildRoute(context: context,
+          narrow: TopicNarrow.ofMessage(message))),
+      onLongPress: showActionSheet,
+      child: _RecipientHeaderBar(
         color: backgroundColor,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -1988,6 +1935,39 @@ class StreamMessageRecipientHeader extends StatelessWidget {
             // Then web also has edit/resolve/mute buttons. Skip those for mobile.
             RecipientHeaderDate(message: message),
           ])));
+  }
+}
+
+/// The rounded bar behind a channel or DM header in a mixed message feed.
+///
+/// The bar is drawn a bit smaller than the widget,
+/// so that the whole height stays available as a touch target.
+class _RecipientHeaderBar extends StatelessWidget {
+  const _RecipientHeaderBar({required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  static const _margin = 4.0;
+
+  /// The padding that text in [child] should have above and below it.
+  static const verticalPadding = _margin + 9;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      // When sticky, the header is drawn on top of messages.
+      color: DesignVariables.of(context).bgMessageRegular,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Stack(children: [
+          Positioned.fill(top: _margin, bottom: _margin,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(8)))),
+          child,
+        ])));
   }
 }
 
@@ -2005,6 +1985,17 @@ class DmRecipientHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final zulipLocalizations = ZulipLocalizations.of(context);
     final store = PerAccountStoreWidget.of(context);
+
+    void showActionSheet() => showDmActionSheet(context,
+      narrow: DmNarrow.ofMessage(message, selfUserId: store.selfUserId));
+
+    if (narrow is DmNarrow) {
+      // The app bar already names the people.
+      return GestureDetector(
+        onLongPress: showActionSheet,
+        child: _DayLabel(timestamp: message.timestamp));
+    }
+
     final String title;
     if (message.conversation.allRecipientIds.length > 1) {
       title = zulipLocalizations.messageListGroupYouAndOthers(
@@ -2021,28 +2012,23 @@ class DmRecipientHeader extends StatelessWidget {
     final designVariables = DesignVariables.of(context);
 
     return GestureDetector(
-      // When already in a DM narrow, disable tap interaction that would just
-      // push a MessageListPage for the same DM narrow.
-      // TODO(#1244) simplify by removing DM-narrow condition if we remove
-      //   recipient headers in DM narrows
-      onTap: narrow is DmNarrow ? null
-        : () => Navigator.push(context,
-            MessageListPage.buildRoute(context: context,
-              narrow: DmNarrow.ofMessage(message, selfUserId: store.selfUserId))),
-      onLongPress: () => showDmActionSheet(context,
-        narrow: DmNarrow.ofMessage(message, selfUserId: store.selfUserId)),
-      child: ColoredBox(
+      onTap: () => Navigator.push(context,
+        MessageListPage.buildRoute(context: context,
+          narrow: DmNarrow.ofMessage(message, selfUserId: store.selfUserId))),
+      onLongPress: showActionSheet,
+      child: _RecipientHeaderBar(
         color: messageListTheme.dmRecipientHeaderBg,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 11),
+          padding: const EdgeInsets.symmetric(
+            vertical: _RecipientHeaderBar.verticalPadding),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
+                padding: const EdgeInsetsDirectional.only(start: 10, end: 6),
                 child: Icon(
                   color: designVariables.title,
-                  size: 16,
+                  size: 18,
                   ZulipIcons.two_person)),
               Expanded(
                 child: Text(title,
@@ -2056,9 +2042,8 @@ class DmRecipientHeader extends StatelessWidget {
 TextStyle recipientHeaderTextStyle(BuildContext context) {
   return TextStyle(
     color: DesignVariables.of(context).title,
-    fontSize: 16,
-    letterSpacing: proportionalLetterSpacing(context, 0.02, baseFontSize: 16),
-    height: (18 / 16),
+    fontSize: 15,
+    height: (20 / 15),
   ).merge(weightVariableTextStyle(context, wght: 600));
 }
 
@@ -2070,13 +2055,12 @@ class RecipientHeaderDate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 16, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 12, 0),
       child: DateText(
-        fontSize: 16,
-        // In Figma this has a line-height of 19, but using 18
-        // here to match the stream/topic text widgets helps
-        // to align all the text to the same baseline.
-        height: (18 / 16),
+        fontSize: 13,
+        // Matches the line height of the channel and topic names.
+        height: (20 / 13),
+        color: DesignVariables.of(context).title.withFadedAlpha(0.7),
         timestamp: message.timestamp));
   }
 }
@@ -2087,11 +2071,17 @@ class DateText extends StatelessWidget {
     required this.fontSize,
     required this.height,
     required this.timestamp,
+    this.wght,
+    this.color,
   });
 
   final double fontSize;
   final double height;
   final int timestamp;
+  final double? wght;
+
+  /// The text color, or null for [MessageListTheme.labelTime].
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -2105,35 +2095,61 @@ class DateText extends StatelessWidget {
       zulipLocalizations: zulipLocalizations)!;
     return Text(
       style: TextStyle(
-        color: messageListTheme.labelTime,
+        color: color ?? messageListTheme.labelTime,
         fontSize: fontSize,
         height: height,
-        // This is equivalent to css `all-small-caps`, see:
-        //   https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-caps#all-small-caps
-        fontFeatures: const [FontFeature.enable('c2sc'), FontFeature.enable('smcp')],
-      ),
+      ).merge(weightVariableTextStyle(context, wght: wght)),
       formattedTimestamp);
   }
 }
 
+bool _showSenderAsMuted(BuildContext context, MessageBase message) {
+  final store = PerAccountStoreWidget.of(context);
+  if (!store.isUserMuted(message.senderId)) return false;
+  if (message is! Message) return false; // i.e., if an outbox message
+  final revealedMutedMessagesState =
+    MessageListPage.maybeRevealedMutedMessagesOf(context);
+  // The "unrevealed" state only exists in the message list,
+  // and we show a sender row in at least one place outside the message list
+  // (the message action sheet).
+  if (revealedMutedMessagesState == null) return false;
+  return !revealedMutedMessagesState.isMutedMessageRevealed(message.id);
+}
+
+/// The sender's photo beside a message; opens the sender's profile on tap.
+class _SenderAvatar extends StatelessWidget {
+  const _SenderAvatar({required this.message});
+
+  final MessageBase message;
+
+  static const size = 36.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final showAsMuted = _showSenderAsMuted(context, message);
+    return GestureDetector(
+      onTap: () => showAsMuted ? null : Navigator.push(context,
+        ProfilePage.buildRoute(context: context, userId: message.senderId)),
+      child: Avatar(
+        size: size,
+        borderRadius: 8,
+        showPresence: false,
+        replaceIfMuted: showAsMuted,
+        userId: message.senderId));
+  }
+}
+
 class SenderRow extends StatelessWidget {
-  const SenderRow({super.key, required this.message, required this.timestampStyle});
+  const SenderRow({
+    super.key,
+    required this.message,
+    required this.timestampStyle,
+    this.showAvatar = true,
+  });
 
   final MessageBase message;
   final MessageTimestampStyle timestampStyle;
-
-  bool _showAsMuted(BuildContext context, PerAccountStore store) {
-    final message = this.message;
-    if (!store.isUserMuted(message.senderId)) return false;
-    if (message is! Message) return false; // i.e., if an outbox message
-    final revealedMutedMessagesState =
-      MessageListPage.maybeRevealedMutedMessagesOf(context);
-    // The "unrevealed" state only exists in the message list,
-    // and we show a sender row in at least one place outside the message list
-    // (the message action sheet).
-    if (revealedMutedMessagesState == null) return false;
-    return !revealedMutedMessagesState.isMutedMessageRevealed(message.id);
-  }
+  final bool showAvatar;
 
   @override
   Widget build(BuildContext context) {
@@ -2149,63 +2165,166 @@ class SenderRow extends StatelessWidget {
         twentyFourHourTimeMode: store.userSettings.twentyFourHourTime,
         zulipLocalizations: zulipLocalizations);
 
-    final showAsMuted = _showAsMuted(context, store);
+    final showAsMuted = _showSenderAsMuted(context, message);
 
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: localizedTextBaseline(context),
+      children: [
+        Flexible(
+          child: GestureDetector(
+            onTap: () => showAsMuted ? null : Navigator.push(context,
+              ProfilePage.buildRoute(context: context,
+                userId: message.senderId)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showAvatar) ...[
+                  _SenderAvatar(message: message),
+                  const SizedBox(width: 10),
+                ],
+                Flexible(
+                  child: Text(message is Message
+                      ? store.senderDisplayName(message as Message,
+                          replaceIfMuted: showAsMuted)
+                      : store.userDisplayName(message.senderId),
+                    style: TextStyle(
+                      fontSize: 16,
+                      height: (20 / 16),
+                      color: showAsMuted
+                        ? designVariables.title.withFadedAlpha(0.5)
+                        : designVariables.title,
+                    ).merge(weightVariableTextStyle(context, wght: 600)),
+                    overflow: TextOverflow.ellipsis)),
+                UserStatusEmoji(userId: message.senderId, size: 16,
+                  padding: const EdgeInsetsDirectional.only(start: 5.0)),
+                if (sender?.isBot ?? false) ...[
+                  const SizedBox(width: 5),
+                  Icon(
+                    ZulipIcons.bot,
+                    size: 16,
+                    color: messageListTheme.senderBotIcon,
+                  ),
+                ],
+              ]))),
+        if (timestamp != null) ...[
+          const SizedBox(width: 8),
+          Text(timestamp,
+            // The text is in English for now; keep e.g. "AM" after the numbers.
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              color: messageListTheme.labelTime,
+              fontSize: 12,
+              height: (20 / 12),
+            ).merge(weightVariableTextStyle(context))),
+        ],
+      ]);
+  }
+}
+
+/// Where a message's name and bubble start, from the edge of the list.
+const _kMessageContentStart = 58.0;
+
+/// A message's place in the list: the photo at the start if [showSender],
+/// then the name line and [child] beside it.
+class _MessageLayout extends StatelessWidget {
+  const _MessageLayout({
+    required this.message,
+    required this.showSender,
+    required this.timestampStyle,
+    required this.child,
+  });
+
+  final MessageBase message;
+  final bool showSender;
+  final MessageTimestampStyle timestampStyle;
+  final Widget child;
+
+  static const _startPadding = 12.0;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+      padding: EdgeInsetsDirectional.only(
+        start: _startPadding, top: showSender ? 10 : 0, bottom: 4),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: localizedTextBaseline(context),
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Flexible(
-            child: GestureDetector(
-              onTap: () => showAsMuted ? null : Navigator.push(context,
-                ProfilePage.buildRoute(context: context,
-                  userId: message.senderId)),
-              child: Row(
-                children: [
-                  Avatar(
-                    size: 32,
-                    borderRadius: 3,
-                    showPresence: false,
-                    replaceIfMuted: showAsMuted,
-                    userId: message.senderId),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(message is Message
-                        ? store.senderDisplayName(message as Message,
-                            replaceIfMuted: showAsMuted)
-                        : store.userDisplayName(message.senderId),
-                      style: TextStyle(
-                        fontSize: 18,
-                        height: (22 / 18),
-                        color: showAsMuted
-                          ? designVariables.title.withFadedAlpha(0.5)
-                          : designVariables.title,
-                      ).merge(weightVariableTextStyle(context, wght: 600)),
-                      overflow: TextOverflow.ellipsis)),
-                  UserStatusEmoji(userId: message.senderId, size: 18,
-                    padding: const EdgeInsetsDirectional.only(start: 5.0)),
-                  if (sender?.isBot ?? false) ...[
-                    const SizedBox(width: 5),
-                    Icon(
-                      ZulipIcons.bot,
-                      size: 15,
-                      color: messageListTheme.senderBotIcon,
-                    ),
-                  ],
-                ]))),
-          if (timestamp != null) ...[
-            const SizedBox(width: 4),
-            Text(timestamp,
-              style: TextStyle(
-                color: messageListTheme.labelTime,
-                fontSize: 16,
-                height: (18 / 16),
-                fontFeatures: const [FontFeature.enable('c2sc'), FontFeature.enable('smcp')],
-              ).merge(weightVariableTextStyle(context))),
-          ],
+          SizedBox(width: _kMessageContentStart - _startPadding,
+            child: !showSender ? null : Align(
+              alignment: AlignmentDirectional.topStart,
+              child: _SenderAvatar(message: message))),
+          Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (showSender)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 16, bottom: 4),
+                  child: SenderRow(message: message,
+                    timestampStyle: timestampStyle, showAvatar: false)),
+              child,
+            ])),
         ]));
+  }
+}
+
+/// The color of the bubble around the content of [message].
+Color messageBubbleColor(BuildContext context, MessageBase message) {
+  final designVariables = DesignVariables.of(context);
+  final isMention = message is Message && message.flags.any((flag) => switch (flag) {
+    MessageFlag.mentioned
+      || MessageFlag.topicWildcardMentioned
+      || MessageFlag.streamWildcardMentioned => true,
+    _ => false,
+  });
+  return isMention ? designVariables.bubbleMention : designVariables.bubble;
+}
+
+/// The text direction for a message with the given HTML content,
+/// or null if it has no text with a direction of its own.
+///
+/// This follows the first letter with a strong direction,
+/// not counting mentions, emoji, and code.
+@visibleForTesting
+TextDirection? messageTextDirection(String html) {
+  final text = html.replaceAll(_undirectedHtmlRegExp, ' ');
+  if (Bidi.startsWithRtl(text)) return TextDirection.rtl;
+  if (Bidi.startsWithLtr(text)) return TextDirection.ltr;
+  return null;
+}
+
+final _undirectedHtmlRegExp = RegExp(
+  r'<(pre|code)\b.*?</\1>'
+  r'|<span[^>]*\bclass="[^"]*\b(?:emoji|user-mention|user-group-mention|topic-mention)\b[^>]*>[^<]*</span>'
+  r'|<[^>]*>'
+  r'|&#?\w+;',
+  dotAll: true);
+
+class _MessageBubble extends StatelessWidget {
+  const _MessageBubble({
+    required this.message,
+    this.textDirection,
+    required this.child,
+  });
+
+  final MessageBase message;
+
+  /// The direction of the content, or null to follow the app's language.
+  final TextDirection? textDirection;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: messageBubbleColor(context, message),
+        borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        child: Directionality(
+          textDirection: textDirection ?? Directionality.of(context),
+          child: child)));
   }
 }
 
@@ -2322,9 +2441,6 @@ enum MessageTimestampStyle {
 }
 
 /// A Zulip message, showing the sender's name and avatar if specified.
-// Design referenced from:
-//   - https://github.com/zulip/zulip-mobile/issues/5511
-//   - https://www.figma.com/file/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=538%3A20849&mode=dev
 class MessageWithPossibleSender extends StatelessWidget {
   const MessageWithPossibleSender({
     super.key,
@@ -2353,16 +2469,17 @@ class MessageWithPossibleSender extends StatelessWidget {
 
     Widget? star;
     if (message.flags.contains(MessageFlag.starred)) {
-      final starOffset = switch (Directionality.of(context)) {
-        TextDirection.ltr => -2.0,
-        TextDirection.rtl => 2.0,
-      };
-      star = Transform.translate(
-        offset: Offset(starOffset, 0),
+      star = Center(
         child: Icon(ZulipIcons.star_filled, size: 16, color: designVariables.star));
     }
 
-    Widget content = MessageContent(message: message, content: item.content);
+    Widget content = _MessageBubble(
+      message: message,
+      textDirection: switch (item.content) {
+        ZulipContent() => messageTextDirection(message.content),
+        PollContent() => null,
+      },
+      child: MessageContent(message: message, content: item.content));
 
     final editMessageErrorStatus = store.getEditMessageErrorStatus(message.id);
     if (editMessageErrorStatus != null) {
@@ -2407,55 +2524,72 @@ class MessageWithPossibleSender extends StatelessWidget {
       onLongPress: showAsMuted
         ? null // TODO write a test for this
         : () => showMessageActionSheet(context: context, message: message),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Column(children: [
-          if (item.showSender)
-            SenderRow(message: message,
-              timestampStyle: MessageTimestampStyle.timeOnly),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: localizedTextBaseline(context),
-            children: [
-              const SizedBox(width: 16),
-              Expanded(child: showAsMuted
-                ? Align(
-                    alignment: AlignmentDirectional.topStart,
-                    child: ZulipWebUiKitButton(
-                      label: zulipLocalizations.revealButtonLabel,
-                      icon: ZulipIcons.eye,
-                      size: ZulipWebUiKitButtonSize.small,
-                      intent: ZulipWebUiKitButtonIntent.neutral,
-                      attention: ZulipWebUiKitButtonAttention.minimal,
-                      onPressed: () {
-                        MessageListPage.ancestorOf(context).revealMutedMessage(message.id);
-                      }))
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      content,
-                      if ((message.reactions?.total ?? 0) > 0)
-                        ReactionChipsList(messageId: message.id, reactions: message.reactions!),
-                      if (editMessageErrorStatus != null)
-                        _EditMessageStatusRow(messageId: message.id, status: editMessageErrorStatus)
-                      else if (editStateText != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Text(editStateText,
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                              color: designVariables.labelEdited,
-                              fontSize: 12,
-                              height: (12 / 12),
-                              letterSpacing: proportionalLetterSpacing(context,
-                                0.05, baseFontSize: 12))))
-                      else
-                        Padding(padding: const EdgeInsets.only(bottom: 4))
-                    ])),
-              SizedBox(width: 16,
-                child: star),
-            ]),
-        ])));
+      child: _MessageLayout(
+        message: message,
+        showSender: item.showSender,
+        timestampStyle: MessageTimestampStyle.timeOnly,
+        child: showAsMuted
+          ? ZulipWebUiKitButton(
+              label: zulipLocalizations.revealButtonLabel,
+              icon: ZulipIcons.eye,
+              size: ZulipWebUiKitButtonSize.small,
+              intent: ZulipWebUiKitButtonIntent.neutral,
+              attention: ZulipWebUiKitButtonAttention.minimal,
+              onPressed: () {
+                MessageListPage.ancestorOf(context).revealMutedMessage(message.id);
+              })
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(child: content),
+                    SizedBox(width: 24, height: 36, child: star),
+                  ]),
+                if ((message.reactions?.total ?? 0) > 0)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(top: 4, end: 24),
+                    child: ReactionChipsList(
+                      messageId: message.id, reactions: message.reactions!)),
+                if (editMessageErrorStatus != null)
+                  _EditMessageStatusRow(messageId: message.id, status: editMessageErrorStatus)
+                else if (editStateText != null)
+                  _MessageStatusText(editStateText, color: designVariables.labelEdited),
+              ])));
+  }
+}
+
+/// A small line under a message bubble, such as "Edited".
+class _MessageStatusText extends StatelessWidget {
+  const _MessageStatusText(this.text, {required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 3, start: 2, end: 24),
+      child: Text(text,
+        style: TextStyle(color: color, fontSize: 12, height: 16 / 12)));
+  }
+}
+
+/// A short progress line under a message bubble, while it's being sent or saved.
+class _MessageProgressLine extends StatelessWidget {
+  const _MessageProgressLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final designVariables = DesignVariables.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 4, start: 2),
+      child: SizedBox(width: 72,
+        child: LinearProgressIndicator(
+          minHeight: 2,
+          color: designVariables.foreground.withFadedAlpha(0.5),
+          backgroundColor: designVariables.foreground.withFadedAlpha(0.2))));
   }
 }
 
@@ -2473,42 +2607,19 @@ class _EditMessageStatusRow extends StatelessWidget {
     final designVariables = DesignVariables.of(context);
     final zulipLocalizations = ZulipLocalizations.of(context);
 
-    final baseTextStyle = TextStyle(
-      fontSize: 12,
-      height: 12 / 12,
-      letterSpacing: proportionalLetterSpacing(context,
-        0.05, baseFontSize: 12));
-
     return switch (status) {
       // TODO parse markdown and show new content as local echo?
-      false => Padding(
-        padding: const EdgeInsets.only(bottom: 2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 1.5,
-          children: [
-            Text(
-              style: baseTextStyle
-                .copyWith(color: designVariables.btnLabelAttLowIntInfo),
-              textAlign: TextAlign.end,
-              zulipLocalizations.savingMessageEditLabel),
-            // TODO instead place within bottom outer padding:
-            //   https://github.com/zulip/zulip-flutter/pull/1498#discussion_r2087576108
-            LinearProgressIndicator(
-              minHeight: 2,
-              color: designVariables.foreground.withValues(alpha: 0.5),
-              backgroundColor: designVariables.foreground.withValues(alpha: 0.2),
-            ),
-          ])),
-      true => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: _RestoreEditMessageGestureDetector(
-          messageId: messageId,
-          child: Text(
-            style: baseTextStyle
-              .copyWith(color: designVariables.btnLabelAttLowIntDanger),
-            textAlign: TextAlign.end,
-            zulipLocalizations.savingMessageEditFailedLabel))),
+      false => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _MessageStatusText(zulipLocalizations.savingMessageEditLabel,
+            color: designVariables.labelEdited),
+          const _MessageProgressLine(),
+        ]),
+      true => _RestoreEditMessageGestureDetector(
+        messageId: messageId,
+        child: _MessageStatusText(zulipLocalizations.savingMessageEditFailedLabel,
+          color: designVariables.btnLabelAttLowIntDanger)),
     };
   }
 }
@@ -2547,54 +2658,54 @@ class OutboxMessageWithPossibleSender extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = item.message;
-    final localMessageId = message.localMessageId;
 
     // This is adapted from [MessageContent].
     // TODO(#576): Offer ZulipContentBackgroundDataProvider ancestor once we are ready
     //   to support local echoing images and lightbox.
-    Widget content = DefaultTextStyle(
-      style: ContentTheme.of(context).textStylePlainParagraph,
-      child: BlockContentList(nodes: item.content.nodes));
+    Widget content = _MessageBubble(
+      message: message,
+      textDirection: messageTextDirection(message.contentMarkdown),
+      child: DefaultTextStyle(
+        style: ContentTheme.of(context).textStylePlainParagraph,
+        child: BlockContentList(nodes: item.content.nodes)));
 
+    final bool offerRestore;
     switch (message.state) {
       case OutboxMessageState.hidden:
         throw StateError('Hidden OutboxMessage messages should not appear in message lists');
       case OutboxMessageState.waiting:
-        break;
+        offerRestore = false;
       case OutboxMessageState.failed:
       case OutboxMessageState.waitPeriodExpired:
         // TODO(#576): When we support rendered-content local echo,
         //   use IgnorePointer along with this faded appearance,
         //   like we do for the failed-message-edit state
-        content = _RestoreOutboxMessageGestureDetector(
-          localMessageId: localMessageId,
-          child: Opacity(opacity: 0.6, child: content));
+        offerRestore = true;
+        content = Opacity(opacity: 0.6, child: content);
     }
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Column(children: [
-        if (item.showSender)
-          SenderRow(message: message, timestampStyle: MessageTimestampStyle.none),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              content,
-              _OutboxMessageStatusRow(
-                localMessageId: localMessageId, outboxMessageState: message.state),
-            ])),
-      ]));
+    final result = _MessageLayout(
+      message: message,
+      showSender: item.showSender,
+      timestampStyle: MessageTimestampStyle.none,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 24),
+            child: content),
+          _OutboxMessageStatusRow(outboxMessageState: message.state),
+        ]));
+
+    if (!offerRestore) return result;
+    return _RestoreOutboxMessageGestureDetector(
+      localMessageId: message.localMessageId,
+      child: result);
   }
 }
 
 class _OutboxMessageStatusRow extends StatelessWidget {
-  const _OutboxMessageStatusRow({
-    required this.localMessageId,
-    required this.outboxMessageState,
-  });
+  const _OutboxMessageStatusRow({required this.outboxMessageState});
 
-  final int localMessageId;
   final OutboxMessageState outboxMessageState;
 
   @override
@@ -2606,31 +2717,13 @@ class _OutboxMessageStatusRow extends StatelessWidget {
         return SizedBox.shrink();
 
       case OutboxMessageState.waiting:
-        final designVariables = DesignVariables.of(context);
-        return Padding(
-          padding: const EdgeInsetsGeometry.only(bottom: 2),
-          child: LinearProgressIndicator(
-            minHeight: 2,
-            color: designVariables.foreground.withFadedAlpha(0.5),
-            backgroundColor: designVariables.foreground.withFadedAlpha(0.2)));
+        return const _MessageProgressLine();
 
       case OutboxMessageState.failed:
       case OutboxMessageState.waitPeriodExpired:
-        final designVariables = DesignVariables.of(context);
-        final zulipLocalizations = ZulipLocalizations.of(context);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: _RestoreOutboxMessageGestureDetector(
-            localMessageId: localMessageId,
-            child: Text(
-              zulipLocalizations.messageNotSentLabel,
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                color: designVariables.btnLabelAttLowIntDanger,
-                fontSize: 12,
-                height: 12 / 12,
-                letterSpacing: proportionalLetterSpacing(
-                  context, 0.05, baseFontSize: 12)))));
+        return _MessageStatusText(
+          ZulipLocalizations.of(context).messageNotSentLabel,
+          color: DesignVariables.of(context).btnLabelAttLowIntDanger);
     }
   }
 }

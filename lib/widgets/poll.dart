@@ -71,9 +71,9 @@ class _PollWidgetState extends State<PollWidget> {
       fontSize: 16, color: theme.colorPollNames);
 
     Text question = (widget.poll.question.isNotEmpty)
-      ? Text(widget.poll.question, style: textStyleBold.copyWith(fontSize: 18))
+      ? Text(widget.poll.question, style: textStyleBold.copyWith(fontSize: 16))
       : Text(zulipLocalizations.pollWidgetQuestionMissing,
-          style: textStyleBold.copyWith(fontSize: 18, fontStyle: FontStyle.italic));
+          style: textStyleBold.copyWith(fontSize: 16, fontStyle: FontStyle.italic));
 
     Widget buildOptionItem(PollOption option) {
       // TODO(i18n): List formatting, like you can do in JavaScript:
@@ -98,7 +98,7 @@ class _PollWidgetState extends State<PollWidget> {
                 end: 5, top: verticalPadding, bottom: verticalPadding),
               child: Material(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(6),
                   side: BorderSide(color: theme.colorPollVoteCountBorder)),
                 color: theme.colorPollVoteCountBackground,
                 clipBehavior: Clip.antiAlias,
@@ -112,7 +112,7 @@ class _PollWidgetState extends State<PollWidget> {
                     child: Center(
                       child: Text(option.voters.length.toString(),
                         style: textStyleBold.copyWith(
-                          color: theme.colorPollVoteCountText, fontSize: 20)))))))),
+                          color: theme.colorPollVoteCountText, fontSize: 16)))))))),
           Expanded(
             child: Padding(
               // This and the padding on the vote count box both extend the row

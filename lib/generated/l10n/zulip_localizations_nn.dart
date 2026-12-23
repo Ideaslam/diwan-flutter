@@ -10,7 +10,7 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
   ZulipLocalizationsNn([String locale = 'nn']) : super(locale);
 
   @override
-  String get aboutPageTitle => 'Om Zulip';
+  String get aboutPageTitle => 'Om Diwan';
 
   @override
   String get aboutPageAppVersion => 'Appversjon';
@@ -23,6 +23,13 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
 
   @override
   String get aboutPageOpenSourceLicenses => 'Lisensar for open kjeldekode';
+
+  @override
+  String get aboutPageBasedOnZulip => 'Based on Zulip';
+
+  @override
+  String get aboutPageCredit =>
+      'Diwan is made from the open-source Zulip mobile app, under the Apache License 2.0.';
 
   @override
   String get chooseAccountPageTitle => 'Vel konto';
@@ -81,7 +88,7 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
 
   @override
   String get permissionsDeniedCameraAccess =>
-      'Gje Zulip ekstra løyve i Innstillingane for å lasta opp eit bilete.';
+      'Gje Diwan ekstra løyve i Innstillingane for å lasta opp eit bilete.';
 
   @override
   String get actionSheetOptionSubscribe => 'Abonner';
@@ -431,16 +438,16 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
 
   @override
   String get errorConnectingToServerShort =>
-      'Feil når eg kopla til Zulip. Prøver på nytt…';
+      'Feil når eg kopla til Diwan. Prøver på nytt…';
 
   @override
   String errorConnectingToServerDetails(String serverUrl, String error) {
-    return 'Feil når eg kopla til Zulip på $serverUrl. Prøver på nytt:\n\n$error';
+    return 'Feil når eg kopla til Diwan på $serverUrl. Prøver på nytt:\n\n$error';
   }
 
   @override
   String get errorHandlingEventTitle =>
-      'Feil når eg handsama Zulip-hending. Prøver koplinga på nytt…';
+      'Feil når eg handsama Diwan-hending. Prøver koplinga på nytt…';
 
   @override
   String errorHandlingEventDetails(
@@ -448,7 +455,7 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
     String error,
     String event,
   ) {
-    return 'Feil når eg handsama Zulip-hending frå $serverUrl; prøver på nytt.\n\nFeil: $error\n\nHending: $event';
+    return 'Feil når eg handsama Diwan-hending frå $serverUrl; prøver på nytt.\n\nFeil: $error\n\nHending: $event';
   }
 
   @override
@@ -555,10 +562,10 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
       'Ei redigering er alt i gang. Vent til ho er ferdig.';
 
   @override
-  String get savingMessageEditLabel => 'LAGRAR ENDRING…';
+  String get savingMessageEditLabel => 'Lagrar endring…';
 
   @override
-  String get savingMessageEditFailedLabel => 'ENDRINGA IKKJE LAGRA';
+  String get savingMessageEditFailedLabel => 'Endringa ikkje lagra';
 
   @override
   String get discardDraftConfirmationDialogTitle =>
@@ -685,7 +692,7 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
 
   @override
   String get emptyMessageListSelfDmMessage =>
-      'Bruk denne plassen for eigne notat, eller for å testa Zulip-funksjonar.';
+      'Bruk denne plassen for eigne notat, eller for å testa Diwan-funksjonar.';
 
   @override
   String emptyMessageListDm(String person) {
@@ -802,11 +809,11 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
   String get loginAddAnAccountPageTitle => 'Legg til ein konto';
 
   @override
-  String get loginRealmUrlLabel => 'URL-en til Zulip-organisasjonen din';
+  String get loginRealmUrlLabel => 'URL-en til Diwan-organisasjonen din';
 
   @override
   String get loginRealmUrlHelperText =>
-      'Dette er adressa for å opna Zulip i ein nettleser.';
+      'Dette er adressa for å opna Diwan i ein nettleser.';
 
   @override
   String get loginRealmUrlHelpButton => 'Hjelp';
@@ -860,17 +867,17 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
     String zulipVersion,
     String minAllowedZulipVersion,
   ) {
-    return '$url køyrer Zulip Server $zulipVersion, som ikkje er støtta. Den eldste støtta versjonen av Zulip Server er $minAllowedZulipVersion.';
+    return '$url køyrer Diwan Server $zulipVersion, som ikkje er støtta. Den eldste støtta versjonen av Diwan Server er $minAllowedZulipVersion.';
   }
 
   @override
   String serverCompatBannerAdminMessage(String url, String zulipVersion) {
-    return '$url køyrer Zulip Server $zulipVersion, som ikkje er støtta. Oppgrader serveren din så snart som råd.';
+    return '$url køyrer Diwan Server $zulipVersion, som ikkje er støtta. Oppgrader serveren din så snart som råd.';
   }
 
   @override
   String serverCompatBannerUserMessage(String url, String zulipVersion) {
-    return '$url køyrer Zulip Server $zulipVersion, som ikkje er støtta. Ta kontakt med serveradministratoren din om å oppgradera han.';
+    return '$url køyrer Diwan Server $zulipVersion, som ikkje er støtta. Ta kontakt med serveradministratoren din om å oppgradera han.';
   }
 
   @override
@@ -1312,13 +1319,13 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
   String get navBarMenuLabel => 'Meny';
 
   @override
-  String get messageIsEditedLabel => 'REDIGERT';
+  String get messageIsEditedLabel => 'Redigert';
 
   @override
-  String get messageIsMovedLabel => 'FLYTTA';
+  String get messageIsMovedLabel => 'Flytta';
 
   @override
-  String get messageNotSentLabel => 'MELDING IKKJE SENDT';
+  String get messageNotSentLabel => 'Melding ikkje sendt';
 
   @override
   String pollVoterNames(String voterNames) {
@@ -1326,7 +1333,7 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
   }
 
   @override
-  String get themeSettingTitle => 'TEMA';
+  String get themeSettingTitle => 'Tema';
 
   @override
   String get themeSettingDark => 'Myrk';
@@ -1392,7 +1399,7 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
 
   @override
   String get experimentalFeatureSettingsWarning =>
-      'Desse alternativa slår på funksjonar som framleis er under utvikling, og ikkje er ferdige. Det er ikkje sikkert dei fungerer, og dei kan påverka andre delar av appen.\n\nFormålet med desse innstillingane er at Zulip-utviklarane skal kunna eksperimentera.';
+      'Desse alternativa slår på funksjonar som framleis er under utvikling, og ikkje er ferdige. Det er ikkje sikkert dei fungerer, og dei kan påverka andre delar av appen.\n\nFormålet med desse innstillingane er at Diwan-utviklarane skal kunna eksperimentera.';
 
   @override
   String get errorNotificationOpenTitle => 'Kunne ikkje opna varsel';
@@ -1433,7 +1440,7 @@ class ZulipLocalizationsNn extends ZulipLocalizations {
   String get scrollToBottomTooltip => 'Rull til botna';
 
   @override
-  String get zulipAppTitle => 'Zulip';
+  String get zulipAppTitle => 'Diwan';
 
   @override
   String get topicListEmptyPlaceholderHeader =>

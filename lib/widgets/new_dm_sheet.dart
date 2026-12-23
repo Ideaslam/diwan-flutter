@@ -4,7 +4,6 @@ import '../generated/l10n/zulip_localizations.dart';
 import '../model/autocomplete.dart';
 import '../model/narrow.dart';
 import '../model/store.dart';
-import 'color.dart';
 import 'icons.dart';
 import 'page.dart';
 import 'recent_dm_conversations.dart';
@@ -162,22 +161,28 @@ class _NewDmHeader extends StatelessWidget {
     final zulipLocalizations = ZulipLocalizations.of(context);
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: Navigator.of(context).pop,
-      child: Text(zulipLocalizations.dialogCancel, style: TextStyle(
-        color: designVariables.icon,
-        fontSize: 20,
-        height: 30 / 20)));
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Text(zulipLocalizations.dialogCancel,
+          style: TextStyle(
+            color: designVariables.labelMenuButton,
+            fontSize: 16,
+            height: 22 / 16,
+          ).merge(weightVariableTextStyle(context, wght: 500)))));
   }
 
   Widget _buildComposeButton(BuildContext context) {
     final designVariables = DesignVariables.of(context);
     final zulipLocalizations = ZulipLocalizations.of(context);
 
-    final color = selectedUserIds.isEmpty
-      ? designVariables.icon.withFadedAlpha(0.5)
-      : designVariables.icon;
+    final isEnabled = selectedUserIds.isNotEmpty;
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: selectedUserIds.isEmpty ? null : () {
         final store = PerAccountStoreWidget.of(context);
         final narrow = DmNarrow.withUsers(
@@ -185,12 +190,23 @@ class _NewDmHeader extends StatelessWidget {
           selfUserId: store.selfUserId);
         onDmSelect(narrow);
       },
-      child: Text(zulipLocalizations.newDmSheetComposeButtonLabel,
-        style: TextStyle(
-          color: color,
-          fontSize: 20,
-          height: 30 / 20,
-        ).merge(weightVariableTextStyle(context, wght: 600))));
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: isEnabled ? designVariables.ink : designVariables.inkDisabled,
+              borderRadius: BorderRadius.circular(8)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              child: Text(zulipLocalizations.newDmSheetComposeButtonLabel,
+                style: TextStyle(
+                  color: isEnabled ? designVariables.onInk : designVariables.onInkDisabled,
+                  fontSize: 15,
+                  height: 20 / 15,
+                ).merge(weightVariableTextStyle(context, wght: 600))))))));
   }
 
   @override
@@ -199,15 +215,15 @@ class _NewDmHeader extends StatelessWidget {
     final zulipLocalizations = ZulipLocalizations.of(context);
 
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 10, 16, 6),
       child: Row(children: [
         _buildCancelButton(context),
         SizedBox(width: 8),
         Expanded(child: Text(zulipLocalizations.newDmSheetScreenTitle,
           style: TextStyle(
             color: designVariables.title,
-            fontSize: 20,
-            height: 30 / 20,
+            fontSize: 18,
+            height: 26 / 18,
           ).merge(weightVariableTextStyle(context, wght: 600)),
           overflow: TextOverflow.ellipsis,
           maxLines: 1,
@@ -243,8 +259,8 @@ class _NewDmSearchBar extends StatelessWidget {
       autofocus: true,
       style: TextStyle(
         color: designVariables.textMessage,
-        fontSize: 17,
-        height: 22 / 17),
+        fontSize: 16,
+        height: 22 / 16),
       scrollPadding: EdgeInsets.zero,
       decoration: InputDecoration(
         isDense: true,
@@ -253,8 +269,8 @@ class _NewDmSearchBar extends StatelessWidget {
         hintText: hintText,
         hintStyle: TextStyle(
           color: designVariables.labelSearchPrompt,
-          fontSize: 17,
-          height: 22 / 17)));
+          fontSize: 16,
+          height: 22 / 16)));
   }
 
   @override
@@ -263,7 +279,11 @@ class _NewDmSearchBar extends StatelessWidget {
 
     return Container(
       constraints: const BoxConstraints(maxHeight: 124),
-      decoration: BoxDecoration(color: designVariables.bgSearchInput),
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: designVariables.inputBorder)),
       child: SingleChildScrollView(
         reverse: true,
         child: Padding(
@@ -355,7 +375,7 @@ class _NewDmUserListItem extends StatelessWidget {
     final designVariables = DesignVariables.of(context);
     return Material(
       clipBehavior: Clip.antiAlias,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(8),
       color: isSelected
         ? designVariables.bgMenuButtonSelected
         : Colors.transparent,
@@ -375,17 +395,17 @@ class _NewDmUserListItem extends StatelessWidget {
                   color: designVariables.radioBorder,
                   ZulipIcons.check_circle_unchecked),
             SizedBox(width: 10),
-            Avatar(userId: userId, size: 32, borderRadius: 3),
-            SizedBox(width: 8),
+            Avatar(userId: userId, size: 36, borderRadius: 8),
+            SizedBox(width: 10),
             Expanded(
               child: Text.rich(
                 TextSpan(text: store.userDisplayName(userId), children: [
-                  UserStatusEmoji.asWidgetSpan(userId: userId, fontSize: 17,
+                  UserStatusEmoji.asWidgetSpan(userId: userId, fontSize: 16,
                     textScaler: MediaQuery.textScalerOf(context)),
                 ]),
                 style: TextStyle(
-                  fontSize: 17,
-                  height: 19 / 17,
+                  fontSize: 16,
+                  height: 20 / 16,
                   color: designVariables.textMessage,
                 ).merge(weightVariableTextStyle(context, wght: 500)))),
           ]))));

@@ -18,8 +18,10 @@
     "description": "Tooltip message for main-menu button leading to the choose-account page."
   },
   "aboutPageAppVersion": "نسخة التطبيق",
-  "aboutPageOpenSourceLicenses": "10.0.151.1",
-  "aboutPageTitle": "عن زوليب",
+  "aboutPageOpenSourceLicenses": "تراخيص المصادر المفتوحة",
+  "aboutPageBasedOnZulip": "مبني على Zulip",
+  "aboutPageCredit": "ديوان مبني على تطبيق Zulip للجوال مفتوح المصدر، بموجب رخصة Apache 2.0.",
+  "aboutPageTitle": "عن ديوان",
   "chooseAccountPageTitle": "اختر حساب",
   "settingsPageTitle": "الإعدادات",
   "switchAccountButtonTooltip": "تبديل الحساب",
@@ -31,5 +33,6 @@
   "wildcardMentionStream": "الدفق",
   "wildcardMentionStreamDescription": "إخطار الدفق",
   "wildcardMentionTopic": "الموضوع",
-  "wildcardMentionTopicDescription": "إخطار الموضوع"
+  "wildcardMentionTopicDescription": "إخطار الموضوع",
+  "zulipAppTitle": "ديوان"
 }

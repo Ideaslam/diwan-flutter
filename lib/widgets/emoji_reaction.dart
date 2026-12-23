@@ -24,34 +24,21 @@ import 'user.dart';
 /// Emoji-reaction styles that differ between light and dark themes.
 class EmojiReactionTheme extends ThemeExtension<EmojiReactionTheme> {
   static final light = EmojiReactionTheme._(
-    bgSelected: Colors.white,
-
-    // TODO shadow effect, following web, which uses `box-shadow: inset`:
-    //   https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow#inset
-    //   Needs Flutter support for something like that:
-    //     https://github.com/flutter/flutter/issues/18636
-    //     https://github.com/flutter/flutter/issues/52999
-    //   Until then use a solid color; a much-lightened version of the shadow color.
-    //   Also adapt by making [borderUnselected] more transparent, so we'll
-    //   want to check that against web when implementing the shadow.
-    bgUnselected: const HSLColor.fromAHSL(0.08, 210, 0.50, 0.875).toColor(),
-
-    borderSelected: Colors.black.withValues(alpha: 0.45),
-
-    // TODO see TODO on [bgUnselected] about shadow effect
-    borderUnselected: Colors.black.withValues(alpha: 0.05),
-
-    textSelected: const HSLColor.fromAHSL(1, 210, 0.20, 0.20).toColor(),
-    textUnselected: const HSLColor.fromAHSL(1, 210, 0.20, 0.25).toColor(),
+    bgSelected: const Color(0xffe5e7eb),
+    bgUnselected: const Color(0xffffffff),
+    borderSelected: const Color(0xff14151a),
+    borderUnselected: const Color(0xffe5e7eb),
+    textSelected: const Color(0xff14151a),
+    textUnselected: const Color(0xff60626c),
   );
 
   static final dark = EmojiReactionTheme._(
-    bgSelected: Colors.black.withValues(alpha: 0.8),
-    bgUnselected: Colors.black.withValues(alpha: 0.3),
-    borderSelected: Colors.white.withValues(alpha: 0.75),
-    borderUnselected: Colors.white.withValues(alpha: 0.15),
-    textSelected: Colors.white.withValues(alpha: 0.85),
-    textUnselected: Colors.white.withValues(alpha: 0.75),
+    bgSelected: const Color(0xff3a3c43),
+    bgUnselected: const Color(0xff1c1d21),
+    borderSelected: const Color(0xffececef),
+    borderUnselected: const Color(0xff3a3c43),
+    textSelected: const Color(0xffececef),
+    textUnselected: const Color(0xffaeb0b7),
   );
 
   EmojiReactionTheme._({
@@ -213,7 +200,7 @@ class ReactionChip extends StatelessWidget {
 
     final borderSide = BorderSide(
       color: borderColor,
-      width: selfVoted ? 1.5 : 1.0,
+      width: 1,
     );
     final shape = StadiumBorder(side: borderSide);
 
@@ -256,7 +243,7 @@ class ReactionChip extends StatelessWidget {
         child: Padding(
           // 1px of this padding accounts for the border, which Flutter
           // just paints without changing size.
-          padding: const EdgeInsetsDirectional.fromSTEB(4, 3, 5, 3),
+          padding: const EdgeInsetsDirectional.fromSTEB(6, 5, 7, 5),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final maxRowWidth = constraints.maxWidth;
@@ -445,7 +432,7 @@ class _EmojiPickerState extends State<EmojiPicker> with PerAccountStoreAwareStat
     final designVariables = DesignVariables.of(context);
 
     return Column(children: [
-      Padding(padding: const EdgeInsetsDirectional.only(start: 8, top: 4),
+      Padding(padding: const EdgeInsetsDirectional.only(start: 16, end: 8, top: 12),
         child: Row(children: [
           // TODO(design): Make sure if we need a button to clear the textfield.
           Flexible(child: Padding(
@@ -463,9 +450,11 @@ class _EmojiPickerState extends State<EmojiPicker> with PerAccountStoreAwareStat
               splashFactory: NoSplash.splashFactory,
               foregroundColor: designVariables.contextMenuItemText,
               overlayColor: Colors.transparent,
+              minimumSize: const Size(44, 44),
             ),
             child: Text(zulipLocalizations.dialogCancel,
-              style: const TextStyle(fontSize: 20, height: 30 / 20))),
+              style: const TextStyle(fontSize: 16, height: 24 / 16)
+                .merge(weightVariableTextStyle(context, wght: 500)))),
         ])),
       Expanded(child: InsetShadowBox(
         top: 8,
@@ -527,7 +516,7 @@ class EmojiPickerListEntry extends StatelessWidget {
       splashFactory: NoSplash.splashFactory,
       overlayColor: WidgetStateColor.resolveWith((states) =>
         states.any((e) => e == WidgetState.pressed)
-          ? designVariables.contextMenuItemBg.withFadedAlpha(0.20)
+          ? designVariables.bgMenuButtonActive
           : Colors.transparent),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -543,8 +532,8 @@ class EmojiPickerListEntry extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 17,
-                height: 18 / 17,
+                fontSize: 16,
+                height: 20 / 16,
                 color: designVariables.textMessage)))
           ]))));
   }
@@ -819,11 +808,8 @@ class _ViewReactionsEmojiItem extends StatelessWidget {
         onTap: () => _handleTap(context),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            border: selected
-              ? Border.all(color: designVariables.borderBar)
-              : null,
-            borderRadius: BorderRadius.circular(10),
-            color: selected ? designVariables.background : null,
+            borderRadius: BorderRadius.circular(8),
+            color: selected ? designVariables.soft : null,
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(14, 4.5, 14, 4.5),
@@ -836,8 +822,9 @@ class _ViewReactionsEmojiItem extends StatelessWidget {
                   Text(
                     style: TextStyle(
                       color: designVariables.title,
-                      fontSize: 14,
-                      height: 14 / 14),
+                      fontSize: 13,
+                      height: 14 / 13,
+                    ).merge(weightVariableTextStyle(context, wght: 500)),
                     count.toString()), // TODO(i18n) number formatting?
                 ])),
           ))));
@@ -945,14 +932,14 @@ class ViewReactionsUserItem extends StatelessWidget {
       onTap: () => _onPressed(context),
       splashFactory: NoSplash.splashFactory,
       overlayColor: WidgetStateColor.fromMap({
-        WidgetState.pressed: designVariables.contextMenuItemBg.withFadedAlpha(0.20),
+        WidgetState.pressed: designVariables.bgMenuButtonActive,
       }),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(spacing: 8, children: [
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: Row(spacing: 12, children: [
           Avatar(
-            size: 32,
-            borderRadius: 3,
+            size: 36,
+            borderRadius: 8,
             backgroundColor: designVariables.bgContextMenu,
             userId: userId),
           Flexible(
@@ -960,8 +947,8 @@ class ViewReactionsUserItem extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 17,
-                height: 17 / 17,
+                fontSize: 16,
+                height: 22 / 16,
                 color: designVariables.textMessage,
               ).merge(weightVariableTextStyle(context, wght: 500)),
               store.userDisplayName(userId))),

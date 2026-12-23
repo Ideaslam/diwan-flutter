@@ -13,6 +13,7 @@ import '../model/narrow.dart';
 import '../model/presence.dart';
 import 'app_bar.dart';
 import 'button.dart';
+import 'canvas.dart';
 import 'content.dart';
 import 'icons.dart';
 import 'image.dart';
@@ -26,13 +27,16 @@ import 'theme.dart';
 import 'user.dart';
 
 class _TextStyles {
-  static const primaryFieldText = TextStyle(fontSize: 20);
+  static TextStyle secondaryText(BuildContext context) =>
+    TextStyle(fontSize: 15, height: 22 / 15,
+      color: DesignVariables.of(context).userStatusText);
 
   static TextStyle customProfileFieldLabel(BuildContext context) =>
-    const TextStyle(fontSize: 15)
-      .merge(weightVariableTextStyle(context, wght: 700));
+    TextStyle(fontSize: 14, height: 20 / 14,
+      color: DesignVariables.of(context).userStatusText,
+    ).merge(weightVariableTextStyle(context, wght: 500));
 
-  static const customProfileFieldText = TextStyle(fontSize: 15);
+  static const customProfileFieldText = TextStyle(fontSize: 16, height: 22 / 16);
 }
 
 class ProfilePage extends StatelessWidget {
@@ -55,19 +59,21 @@ class ProfilePage extends StatelessWidget {
       return const _ProfileErrorPage();
     }
 
-    final nameStyle = _TextStyles.primaryFieldText
-      .merge(weightVariableTextStyle(context, wght: 700));
+    final designVariables = DesignVariables.of(context);
+    final nameStyle = TextStyle(fontSize: 22, height: 28 / 22,
+      color: designVariables.title,
+    ).merge(weightVariableTextStyle(context, wght: 600));
 
     final userStatus = store.getUserStatus(userId);
 
     final displayEmail = user.deliveryEmail;
 
-    final items = [
+    final headerItems = [
       Center(
         child: Avatar(
           userId: userId,
-          size: 200,
-          borderRadius: 200 / 8,
+          size: 120,
+          borderRadius: 24,
           // Would look odd with this large image;
           // we'll show it by the user's name instead.
           showPresence: false,
@@ -96,54 +102,59 @@ class ProfilePage extends StatelessWidget {
       if (userId != store.selfUserId && userStatus.text != null)
         Text(userStatus.text!,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 18, height: 22 / 18,
-            color: DesignVariables.of(context).userStatusText)),
+          style: _TextStyles.secondaryText(context)),
       if (!user.isBot)
         _LastActiveTime(userId: userId),
 
-      const SizedBox(height: 8),
+      const SizedBox(height: 12),
       if (displayEmail != null)
         Text(displayEmail,
           textAlign: TextAlign.center,
-          style: _TextStyles.primaryFieldText),
+          style: _TextStyles.customProfileFieldText),
       Text(roleToLabel(user.role, zulipLocalizations),
         textAlign: TextAlign.center,
-        style: _TextStyles.primaryFieldText),
+        style: _TextStyles.customProfileFieldText),
       // TODO(#196) render active status
       // TODO(#292) render user local time
 
-      if (userId == store.selfUserId) ...[
-        const SizedBox(height: 16),
-        MenuButtonsShape(buttons: [
-          _SetStatusButton(),
-          if (!store.realmPresenceDisabled)
-            _InvisibleModeToggle(),
-        ]),
-        const SizedBox(height: 16),
-      ],
-
-      _ProfileDataTable(profileData: user.profileData),
-      const SizedBox(height: 16),
+      const SizedBox(height: 20),
       FilledButton.icon(
         onPressed: () => Navigator.push(context,
           MessageListPage.buildRoute(context: context,
             narrow: DmNarrow.withUser(userId, selfUserId: store.selfUserId))),
-        icon: const Icon(Icons.email),
+        icon: const Icon(Icons.mail_outlined),
         label: Text(zulipLocalizations.profileButtonSendDirectMessage)),
     ];
 
+    final items = [
+      WindowCard(child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: headerItems))),
+      if (userId == store.selfUserId)
+        MenuButtonsShape(outlined: true, buttons: [
+          _SetStatusButton(),
+          if (!store.realmPresenceDisabled)
+            _InvisibleModeToggle(),
+        ]),
+      _ProfileDataTable(profileData: user.profileData),
+    ];
+
     return Scaffold(
+      backgroundColor: designVariables.sidebar,
       appBar: ZulipAppBar(
         // TODO write a test where the user is muted
         title: Text(store.userDisplayName(userId, replaceIfMuted: false))),
       body: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+        child: SafeArea(
+          minimum: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
                 children: items))))));
   }
 }
@@ -243,8 +254,7 @@ class _LastActiveTimeState extends State<_LastActiveTime> with PerAccountStoreAw
     final zulipLocalizations = ZulipLocalizations.of(context);
     return Text(_lastActiveText(zulipLocalizations),
       textAlign: TextAlign.center,
-      style: TextStyle(fontSize: 18, height: 22 / 18,
-        color: DesignVariables.of(context).userStatusText));
+      style: _TextStyles.secondaryText(context));
   }
 }
 
@@ -265,7 +275,7 @@ class _SetStatusButton extends StatelessWidget {
       subLabel: userStatus == UserStatus.zero ? null : TextSpan(children: [
         UserStatusEmoji.asWidgetSpan(
           userId: store.selfUserId,
-          fontSize: 16,
+          fontSize: 15,
           textScaler: MediaQuery.textScalerOf(context),
           position: StatusEmojiPosition.before,
           animationMode: ImageAnimationMode.animateConditionally,
@@ -275,7 +285,7 @@ class _SetStatusButton extends StatelessWidget {
               style: TextStyle(fontStyle: FontStyle.italic))
           : TextSpan(text: userStatus.text),
       ]),
-      icon: ZulipIcons.chevron_right,
+      trailingIcon: ZulipIcons.chevron_right,
       onPressed: () {
         Navigator.push(context, SetStatusPage.buildRoute(
           context: context, oldStatus: userStatus));
@@ -423,25 +433,23 @@ class _ProfileDataTable extends StatelessWidget {
       final widget = _buildCustomProfileFieldValue(context, profileField.value, realmField);
       if (widget == null) continue; // TODO(log)
 
-      items.add(Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: localizedTextBaseline(context),
+      items.add(Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 100,
-            child: Text(style: _TextStyles.customProfileFieldLabel(context),
-              realmField.name)),
-          const SizedBox(width: 8),
-          Flexible(child: widget),
+          Text(style: _TextStyles.customProfileFieldLabel(context),
+            realmField.name),
+          widget,
         ]));
-      items.add(const SizedBox(height: 8));
     }
 
     if (items.isEmpty) return const SizedBox.shrink();
 
-    return Column(children: [
-      const SizedBox(height: 16),
-      ...items
-    ]);
+    return WindowCard(child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: items)));
   }
 }
 
@@ -457,11 +465,9 @@ class _LinkWidget extends StatelessWidget {
     final paragraph = DefaultTextStyle(
       style: ContentTheme.of(context).textStylePlainParagraph,
       child: Paragraph(node: ParagraphNode(nodes: [linkNode], links: [linkNode])));
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: paragraph));
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: paragraph);
   }
 }
 
@@ -472,9 +478,7 @@ class _TextWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Text(text, style: _TextStyles.customProfileFieldText));
+    return Text(text, style: _TextStyles.customProfileFieldText);
   }
 }
 
@@ -492,11 +496,11 @@ class _UserWidget extends StatelessWidget {
         ProfilePage.buildRoute(context: context,
           userId: userId)),
       child: Padding(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
           // TODO(#196) render active status
-          Avatar(userId: userId, size: 32, borderRadius: 32 / 8),
-          const SizedBox(width: 8),
+          Avatar(userId: userId, size: 36, borderRadius: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(store.userDisplayName(userId),
               style: _TextStyles.customProfileFieldText)),

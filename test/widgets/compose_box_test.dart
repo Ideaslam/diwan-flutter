@@ -26,7 +26,6 @@ import 'package:zulip/model/store.dart';
 import 'package:zulip/model/typing_status.dart';
 import 'package:zulip/widgets/app.dart';
 import 'package:zulip/widgets/button.dart';
-import 'package:zulip/widgets/color.dart';
 import 'package:zulip/widgets/compose_box.dart';
 import 'package:zulip/widgets/message_list.dart';
 import 'package:zulip/widgets/page.dart';
@@ -1285,9 +1284,11 @@ void main() {
         matching: find.byType(IconButton)));
       final sendButtonWidget = sendButtonElement.widget as IconButton;
       final designVariables = DesignVariables.of(sendButtonElement);
-      final expectedIconColor = expected
-        ? designVariables.icon.withFadedAlpha(0.5)
-        : designVariables.icon;
+      final (expectedBackgroundColor, expectedIconColor) = expected
+        ? (designVariables.inkDisabled, designVariables.onInkDisabled)
+        : (designVariables.ink, designVariables.onInk);
+      check(sendButtonWidget.style!.backgroundColor!.resolve({}))
+        .isNotNull().isSameColorAs(expectedBackgroundColor);
       check(sendButtonWidget.icon)
         .isA<Icon>().color.isNotNull().isSameColorAs(expectedIconColor);
     }
@@ -2278,11 +2279,11 @@ void main() {
 
       await enterTopic(tester, narrow: narrow, topic: 'some topic');
 
-      // For the message-list fetch and the topic-autocomplete refetch.
+      // For the topic-autocomplete refetch and the message-list fetch.
       prepareNewConnection([
+        GetChannelTopicsResult(topics: []).toJson(),
         eg.newestGetMessagesResult(foundOldest: true,
           messages: [eg.streamMessage(stream: channel)]).toJson(),
-        GetChannelTopicsResult(topics: []).toJson(),
       ]);
 
       expireEventQueue();
@@ -2314,11 +2315,11 @@ void main() {
       check(state).controller.isA<StreamComposeBoxController>()
         .topic.text.equals('some topic');
 
-      // For the message-list fetch and the topic-autocomplete refetch.
+      // For the topic-autocomplete refetch and the message-list fetch.
       prepareNewConnection([
+        GetChannelTopicsResult(topics: []).toJson(),
         eg.newestGetMessagesResult(foundOldest: true,
           messages: [eg.streamMessage(stream: channel, topic: '')]).toJson(),
-        GetChannelTopicsResult(topics: []).toJson(),
       ]);
 
       testBinding.globalStore.loadPerAccountDuration = const Duration(seconds: 1);
@@ -2648,7 +2649,7 @@ void main() {
       await tester.tap(find.widgetWithText(ZulipWebUiKitButton, 'Save'));
       await tester.pump(Duration.zero);
       await takeErrorDialogAndPump(tester);
-      await tester.tap(find.text('EDIT NOT SAVED'));
+      await tester.tap(find.text('Edit not saved'));
       await tester.pump();
       connection.takeRequests();
     }
@@ -2688,7 +2689,7 @@ void main() {
       checkContentInputValue(tester, expectedContentText);
     }
 
-    /// Check whether the message in the message list says "SAVING EDIT…".
+    /// Check whether the message in the message list says "Saving edit…".
     ///
     /// This state is tested more thoroughly
     /// in test/widgets/message_list_test.dart, naturally.
@@ -2699,7 +2700,7 @@ void main() {
 
       check(find.descendant(
         of: messageFinder,
-        matching: find.text('SAVING EDIT…'),
+        matching: find.text('Saving edit…'),
       ).evaluate().length).equals(expected ? 1 : 0);
     }
 
@@ -2754,7 +2755,7 @@ void main() {
         await tester.pump(Duration.zero);
         checkNotInEditingMode(tester, narrow: narrow);
 
-        // We'll say "SAVING EDIT…" in the message list until the event arrives.
+        // We'll say "Saving edit…" in the message list until the event arrives.
         // (No need to make the event arrive here; message-list tests do that.)
         checkEditInProgressInMsglist(tester, messageId: messageId, expected: true);
       });
@@ -2847,12 +2848,12 @@ void main() {
         await tester.pump(Duration.zero);
         await takeErrorDialogAndPump(tester);
         checkNotInEditingMode(tester, narrow: narrow);
-        check(find.text('EDIT NOT SAVED')).findsOne();
+        check(find.text('Edit not saved')).findsOne();
 
         await enterContent(tester, 'composing new message');
 
         // Expect confirmation dialog; tap Cancel
-        await tester.tap(find.text('EDIT NOT SAVED'));
+        await tester.tap(find.text('Edit not saved'));
         await tester.pump();
         await expectAndHandleDiscardForEditConfirmation(tester, shouldContinue: false);
         checkNotInEditingMode(tester,
@@ -2862,7 +2863,7 @@ void main() {
         await enterContent(tester, 'composing new message…');
 
         // Try again, but this time tap Discard and expect to enter edit session
-        await tester.tap(find.text('EDIT NOT SAVED'));
+        await tester.tap(find.text('Edit not saved'));
         await tester.pump();
         await expectAndHandleDiscardForEditConfirmation(tester, shouldContinue: true);
         await tester.pump();

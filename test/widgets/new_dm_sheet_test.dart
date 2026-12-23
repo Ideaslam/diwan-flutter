@@ -81,7 +81,7 @@ void main() {
     final findAvatar = find.byWidgetPredicate((widget) =>
       widget is Avatar
       && widget.userId == user.userId
-      && widget.size == 22);
+      && widget.size == 26);
 
     return find.ancestor(of: findAvatar, matching: find.byType(GestureDetector));
   }
@@ -444,7 +444,7 @@ void main() {
       await runAndCheck(
         tester,
         users: [user],
-        expectedAppBarTitle: 'DMs with Test User');
+        expectedAppBarTitle: 'Test User');
     });
 
     testWidgets('navigates to group DM', (tester) async {
@@ -456,7 +456,7 @@ void main() {
       await runAndCheck(
         tester,
         users: users,
-        expectedAppBarTitle: 'DMs with User 1, User 2, User 3');
+        expectedAppBarTitle: 'User 1, User 2, User 3');
     });
   });
 }

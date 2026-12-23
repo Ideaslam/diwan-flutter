@@ -153,8 +153,7 @@ class ZulipWebUiKitButton extends StatelessWidget {
     Color result;
     switch ((attention, intent)) {
       case (.minimal, .neutral):
-        // TODO nit: don't fade in pressed state
-        result = designVariables.neutralButtonLabel.withFadedAlpha(0.85);
+        result = designVariables.neutralButtonLabel;
       case (.low,     .neutral):
         result = designVariables.btnLabelAttLowIntNeutral;
       case (.medium,  .neutral):
@@ -190,28 +189,21 @@ class ZulipWebUiKitButton extends StatelessWidget {
 
   TextStyle _labelStyle(BuildContext context, {required TextScaler textScaler}) {
     final designVariables = DesignVariables.of(context);
-    // Normal-size values chosen from the Figma frame for zulip-flutter's
-    // compose box:
-    //   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=3988-38201&m=dev
-    // Commented values come from the Figma page "Zulip Web UI kit":
-    //   https://www.figma.com/design/msWyAJ8cnMHgOMPxi7BUvA/Zulip-Web-UI-kit?node-id=1-8&p=f&m=dev
-    // Discussion:
-    //   https://github.com/zulip/zulip-flutter/pull/1432#discussion_r2023880851
     return TextStyle(
       color: _labelColor(designVariables,
         attention: attention,
         intent: intent,
         isDisabled: onPressed == null),
-      fontSize: _forSize(16, 17 /* 16 */),
-      height: _forSize(1, 1.20 /* 1.25 */),
+      fontSize: _forSize(14, 15),
+      height: _forSize(1, 1.20),
       letterSpacing: _forSize(
         0,
         proportionalLetterSpacing(context, textScaler: textScaler,
           0.006,
-          baseFontSize: 17 /* 16 */),
+          baseFontSize: 15),
       ),
     ).merge(weightVariableTextStyle(context,
-        wght: 600)); // 500
+        wght: 600));
   }
 
   BorderSide _borderSide(DesignVariables designVariables) {
@@ -257,7 +249,7 @@ class ZulipWebUiKitButton extends StatelessWidget {
     //   from shrinking to zero as the button grows to accommodate a larger label
     final textScaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
 
-    final buttonHeight = _forSize(24, 28);
+    final buttonHeight = _forSize(28, 32);
 
     final labelColor = _labelColor(designVariables,
       attention: attention,
@@ -280,12 +272,12 @@ class ZulipWebUiKitButton extends StatelessWidget {
         iconSize: 16,
         iconColor: labelColor,
         padding: EdgeInsets.symmetric(
-          horizontal: _forSize(6, 10),
+          horizontal: _forSize(8, 12),
           vertical: 4 - densityVerticalAdjustment,
         ),
         shape: RoundedRectangleBorder(
           side: _borderSide(designVariables),
-          borderRadius: BorderRadius.circular(_forSize(6, 4))),
+          borderRadius: BorderRadius.circular(8)),
         splashFactory: NoSplash.splashFactory,
 
         // These three arguments make the button `buttonHeight` tall,
@@ -461,7 +453,7 @@ class ZulipIconButton extends StatelessWidget {
         splashFactory: NoSplash.splashFactory,
 
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(4)))
+          borderRadius: BorderRadius.all(Radius.circular(8)))
       ).copyWith(
         // [IconButton.styleFrom]'s overlayColor takes a single [Color] (and
         // wraps it with M3-default state-layer alphas). To use our own
@@ -498,7 +490,7 @@ enum ZulipIconButtonSize {
   /// but we could support outer "touch slop" padding in future,
   /// as [ZulipWebUiKitButton] does.
   Size get surface => switch (this) {
-    medium => const Size.square(40),
+    medium => const Size.square(44),
     large => const Size.square(48),
   };
 }
@@ -582,17 +574,31 @@ class _AnimatedScaleOnPressState extends State<AnimatedScaleOnPress> {
 class MenuButtonsShape extends StatelessWidget {
   const MenuButtonsShape({
     super.key,
+    this.outlined = false,
     required this.buttons,
   });
+
+  /// Whether to draw a border around and between the buttons.
+  ///
+  /// This suits [ZulipMenuItemButtonStyle.list] on a `sidebar`-colored page.
+  final bool outlined;
 
   final List<Widget> buttons;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(7),
-      child: Column(spacing: 1,
-        children: buttons));
+    final borderRadius = BorderRadius.circular(outlined ? 14 : 12);
+    final column = Column(spacing: 1, children: buttons);
+    if (!outlined) return ClipRRect(borderRadius: borderRadius, child: column);
+
+    final borderColor = DesignVariables.of(context).borderBar;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border.all(color: borderColor),
+        borderRadius: borderRadius),
+      child: ClipRRect(borderRadius: borderRadius,
+        child: ColoredBox(color: borderColor, child: column)));
   }
 }
 
@@ -612,6 +618,7 @@ class ZulipMenuItemButton extends StatelessWidget {
     this.subLabel,
     required this.onPressed,
     this.icon,
+    this.trailingIcon,
     this.toggle,
   });
 
@@ -619,21 +626,17 @@ class ZulipMenuItemButton extends StatelessWidget {
   final String label;
   final TextSpan? subLabel;
   final VoidCallback onPressed;
+
+  /// An icon to go before [label].
   final IconData? icon;
 
-  /// A [Toggle] to go before [icon], or in its place if it's null.
-  ///
-  /// See Figma:
-  ///   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=6070-60682&m=dev
-  // TODO(design) Is the toggle option meant only for
-  //   [ZulipMenuItemButtonStyle.menu]?
+  /// An icon to go at the end.
+  final IconData? trailingIcon;
+
+  /// A [Toggle] to go at the end, before [trailingIcon] if that's present.
   final Widget? toggle;
 
-  double get itemSpacingAndEndPadding => switch (style) {
-    ZulipMenuItemButtonStyle.menu
-      || ZulipMenuItemButtonStyle.menuDestructive => 16,
-    ZulipMenuItemButtonStyle.list => 12,
-  };
+  static const _horizontalPadding = 16.0;
 
   static bool _debugCheckShapeAncestor(BuildContext context) {
     final ancestor = context.findAncestorWidgetOfExactType<MenuButtonsShape>();
@@ -647,22 +650,25 @@ class ZulipMenuItemButton extends StatelessWidget {
     return true;
   }
 
+  static Color _pressed(DesignVariables designVariables, Color base) =>
+    Color.alphaBlend(designVariables.bgMenuButtonActive, base);
+
   WidgetStateColor _backgroundColor(DesignVariables designVariables) {
     switch (style) {
       case ZulipMenuItemButtonStyle.menu:
         return WidgetStateColor.fromMap({
-          WidgetState.pressed: designVariables.contextMenuItemBg.withFadedAlpha(0.20),
-          ~WidgetState.pressed: designVariables.contextMenuItemBg.withFadedAlpha(0.12),
+          WidgetState.pressed: _pressed(designVariables, designVariables.soft),
+          ~WidgetState.pressed: designVariables.soft,
         });
       case ZulipMenuItemButtonStyle.menuDestructive:
         return WidgetStateColor.fromMap({
-          WidgetState.pressed: designVariables.contextMenuItemBgDanger.withFadedAlpha(0.20),
-          ~WidgetState.pressed: designVariables.contextMenuItemBgDanger.withFadedAlpha(0.12),
+          WidgetState.pressed: designVariables.contextMenuItemBgDanger.withFadedAlpha(0.16),
+          ~WidgetState.pressed: designVariables.contextMenuItemBgDanger.withFadedAlpha(0.08),
         });
       case ZulipMenuItemButtonStyle.list:
         return WidgetStateColor.fromMap({
-          WidgetState.pressed: designVariables.listMenuItemBg.withFadedAlpha(0.7),
-          ~WidgetState.pressed: designVariables.listMenuItemBg.withFadedAlpha(0.35),
+          WidgetState.pressed: _pressed(designVariables, designVariables.listMenuItemBg),
+          ~WidgetState.pressed: designVariables.listMenuItemBg,
         });
     }
   }
@@ -672,14 +678,6 @@ class ZulipMenuItemButton extends StatelessWidget {
       ZulipMenuItemButtonStyle.menu => designVariables.contextMenuItemText,
       ZulipMenuItemButtonStyle.menuDestructive => designVariables.contextMenuItemTextDanger,
       ZulipMenuItemButtonStyle.list => designVariables.listMenuItemText,
-    };
-  }
-
-  double _labelWght() {
-    return switch (style) {
-      ZulipMenuItemButtonStyle.menu
-        || ZulipMenuItemButtonStyle.menuDestructive => 600,
-      ZulipMenuItemButtonStyle.list => 500,
     };
   }
 
@@ -697,29 +695,24 @@ class ZulipMenuItemButton extends StatelessWidget {
 
     final designVariables = DesignVariables.of(context);
 
-    // (see `trailingIcon`)
-    assert(Theme.of(context).visualDensity == VisualDensity.standard);
+    final iconColor = _iconColor(designVariables);
+    final labelStyle = weightVariableTextStyle(context, wght: 500);
 
     return MenuItemButton(
-      trailingIcon: (icon != null || toggle != null)
-        ? Padding(
-            // This Material widget gives us 12px padding before the icon --
-            // or more or less, depending on Theme.of(context).visualDensity,
-            // hence the `assert` above.
-            padding: EdgeInsetsDirectional.only(start: itemSpacingAndEndPadding - 12),
-
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              spacing: itemSpacingAndEndPadding,
-              children: [
-                ?toggle,
-                if (icon != null) Icon(icon!, color: _iconColor(designVariables)),
-              ]))
+      leadingIcon: icon == null ? null : Icon(icon!, size: 22, color: iconColor),
+      trailingIcon: (trailingIcon != null || toggle != null)
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            children: [
+              ?toggle,
+              if (trailingIcon != null)
+                Icon(trailingIcon!, size: 20, color: iconColor),
+            ])
         : null,
       style: MenuItemButton.styleFrom(
         minimumSize: Size.fromHeight(48),
-        padding: EdgeInsetsDirectional.only(start: 16, end: itemSpacingAndEndPadding),
+        padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
         foregroundColor: _labelColor(designVariables),
         splashFactory: NoSplash.splashFactory,
       ).copyWith(backgroundColor: _backgroundColor(designVariables)),
@@ -734,16 +727,16 @@ class ZulipMenuItemButton extends StatelessWidget {
           children: [
             Flexible(child: Text(label,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 20, height: 24 / 20)
-                .merge(weightVariableTextStyle(context, wght: _labelWght())))),
+              style: const TextStyle(fontSize: 16, height: 22 / 16)
+                .merge(labelStyle))),
             if (subLabel != null)
               Flexible(child: Text.rich(subLabel!,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 16,
-                  height: 16 / 16,
-                  color: _labelColor(designVariables).withFadedAlpha(0.70),
-                ).merge(weightVariableTextStyle(context, wght: _labelWght())))),
+                  fontSize: 15,
+                  height: 20 / 15,
+                  color: designVariables.labelTime,
+                ).merge(labelStyle))),
           ],
         )));
   }
@@ -751,7 +744,7 @@ class ZulipMenuItemButton extends StatelessWidget {
 
 /// The style of a [ZulipMenuItemButton].
 enum ZulipMenuItemButtonStyle {
-  /// The purple "menu button" component in Figma, with 16px end padding.
+  /// A gray button for a menu on a `mainBackground` surface.
   ///
   /// See Figma:
   ///   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=3302-20443&m=dev
@@ -763,7 +756,7 @@ enum ZulipMenuItemButtonStyle {
   ///   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=6329-127234&m=dev
   menuDestructive,
 
-  /// The gray "list button" component in Figma, with 12px end padding.
+  /// A `mainBackground` button for a menu on a gray surface.
   ///
   /// See Figma:
   ///   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=5000-52868&m=dev
@@ -791,16 +784,9 @@ class Toggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final designVariables = DesignVariables.of(context);
 
-    // Figma has this (blue/500) in both light and dark mode.
-    // TODO(#831)
-    final activeColor = Color(0xff4370f0);
-
+    final activeColor = designVariables.ink;
     final activeColorDisabled = activeColor.withFadedAlpha(0.4);
-
-    // Figma has this (grey/400) in both light and dark mode.
-    // TODO(#831)
-    final inactiveColor = Color(0xff9194a3);
-
+    final inactiveColor = designVariables.radioBorder;
     final inactiveColorDisabled = inactiveColor.withFadedAlpha(0.4);
 
     final trackColor = WidgetStateColor.fromMap({
@@ -833,7 +819,7 @@ class Toggle extends StatelessWidget {
       }),
 
       thumbColor: WidgetStateProperty.fromMap({
-        WidgetState.selected: Colors.white,
+        WidgetState.selected: designVariables.onInk,
         ~WidgetState.selected: designVariables.mainBackground,
       }),
 

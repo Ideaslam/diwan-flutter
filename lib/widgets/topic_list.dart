@@ -8,6 +8,7 @@ import '../model/topics.dart';
 import '../model/unreads.dart';
 import 'action_sheet.dart';
 import 'app_bar.dart';
+import 'canvas.dart';
 import 'icons.dart';
 import 'inbox.dart';
 import 'message_list.dart';
@@ -33,14 +34,10 @@ class TopicListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = PerAccountStoreWidget.of(context);
     final zulipLocalizations = ZulipLocalizations.of(context);
-    final appBarBackgroundColor = colorSwatchFor(
-      context, store.subscriptions[channelId]).barBackground;
 
     return PageRoot(child: Scaffold(
       appBar: ZulipAppBar(
-        backgroundColor: appBarBackgroundColor,
         buildTitle: (willCenterTitle) =>
           _TopicListAppBarTitle(channelId: channelId, willCenterTitle: willCenterTitle),
         actions: [
@@ -68,11 +65,10 @@ class _TopicListAppBarTitle extends StatelessWidget {
   Widget _buildStreamRow(BuildContext context) {
     // TODO(#1039) implement a consistent app bar design here
     final zulipLocalizations = ZulipLocalizations.of(context);
-    final designVariables = DesignVariables.of(context);
     final store = PerAccountStoreWidget.of(context);
     final stream = store.streams[channelId];
     final channelIconColor = colorSwatchFor(context,
-      store.subscriptions[channelId]).iconOnBarBackground;
+      store.subscriptions[channelId]).iconOnPlainBackground;
 
     // A null [Icon.icon] makes a blank space.
     final icon = stream != null ? iconDataForStream(stream) : null;
@@ -83,15 +79,10 @@ class _TopicListAppBarTitle extends StatelessWidget {
       //     https://github.com/zulip/zulip-flutter/pull/219#discussion_r1281024746
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
-          child: Icon(size: 18, icon, color: channelIconColor)),
+        Icon(size: 20, icon, color: channelIconColor),
+        const SizedBox(width: 6),
         Flexible(child: Text(
-          stream?.name ?? zulipLocalizations.unknownChannelName,
-          style: TextStyle(
-            fontSize: 20,
-            height: 30 / 20,
-            color: designVariables.title,
-          ).merge(weightVariableTextStyle(context, wght: 600)))),
+          stream?.name ?? zulipLocalizations.unknownChannelName)),
       ]);
   }
 
@@ -192,6 +183,7 @@ class _TopicListState extends State<_TopicList> with PerAccountStoreAwareStateMi
       // Don't pad the bottom here; we want the list content to do that.
       bottom: false,
       child: ListView.builder(
+        padding: const EdgeInsets.symmetric(vertical: 8),
         itemCount: topicItems.length,
         itemBuilder: (context, index) =>
           _TopicItem(channelId: widget.channelId, data: topicItems[index])),
@@ -254,54 +246,47 @@ class _TopicItem extends StatelessWidget {
 
     final visibilityIcon = iconDataForTopicVisibilityPolicy(visibilityPolicy);
 
-    return Material(
-      color: designVariables.bgMessageRegular,
-      child: InkWell(
-        onTap: () {
-          final narrow = TopicNarrow(channelId, topic);
-          Navigator.push(context,
-            MessageListPage.buildRoute(context: context, narrow: narrow));
-        },
-        onLongPress: () => showTopicActionSheet(context,
-          channelId: channelId,
-          topic: topic,
-          someMessageIdInTopic: someMessageIdInTopic),
-        splashFactory: NoSplash.splashFactory,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: 40),
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(6, 4, 12, 4),
-            child: Center(
-              widthFactor: 1,
-              child: Row(
-                spacing: 8,
-                crossAxisAlignment: .baseline,
-                textBaseline: localizedTextBaseline(context),
-                children: [
-                  InboxRowMarkerIcon(
-                    icon: ZulipIcons.check,
-                    visible: topic.isResolved),
-                  Expanded(child: Opacity(
-                    opacity: opacity,
-                    child: Text(
-                      style: TextStyle(
-                        fontSize: InboxRowTrailingMarkers.fontSize,
-                        height: 20 / InboxRowTrailingMarkers.fontSize,
-                        fontStyle: topic.displayName == null ? FontStyle.italic : null,
-                        color: designVariables.textMessage,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      topic.unresolve().displayName ?? store.realmEmptyTopicDisplayName))),
-                  Opacity(opacity: opacity,
-                    child: InboxRowTrailingMarkers(
-                      hasMention: hasMention,
-                      visibilityIcon: visibilityIcon,
-                      unreadCountBadge: unreadCount == 0 ? null :
-                        CounterBadge(
-                          kind: CounterBadgeKind.unread,
-                          count: unreadCount,
-                          channelIdForBackground: null))),
-                ]))))));
+    return ListRow(
+      onTap: () {
+        final narrow = TopicNarrow(channelId, topic);
+        Navigator.push(context,
+          MessageListPage.buildRoute(context: context, narrow: narrow));
+      },
+      onLongPress: () => showTopicActionSheet(context,
+        channelId: channelId,
+        topic: topic,
+        someMessageIdInTopic: someMessageIdInTopic),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          spacing: 8,
+          crossAxisAlignment: .baseline,
+          textBaseline: localizedTextBaseline(context),
+          children: [
+            InboxRowMarkerIcon(
+              icon: ZulipIcons.check,
+              visible: topic.isResolved),
+            Expanded(child: Opacity(
+              opacity: opacity,
+              child: Text(
+                style: TextStyle(
+                  fontSize: InboxRowTrailingMarkers.fontSize,
+                  height: 20 / InboxRowTrailingMarkers.fontSize,
+                  fontStyle: topic.displayName == null ? FontStyle.italic : null,
+                  color: designVariables.textMessage,
+                ).merge(weightVariableTextStyle(context,
+                    wght: unreadCount > 0 ? 600 : null)),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                topic.unresolve().displayName ?? store.realmEmptyTopicDisplayName))),
+            Opacity(opacity: opacity,
+              child: InboxRowTrailingMarkers(
+                hasMention: hasMention,
+                visibilityIcon: visibilityIcon,
+                unreadCountBadge: unreadCount == 0 ? null :
+                  CounterBadge(
+                    kind: CounterBadgeKind.unread,
+                    count: unreadCount))),
+          ])));
   }
 }

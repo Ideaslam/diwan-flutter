@@ -208,20 +208,20 @@ class ShareSheet extends StatelessWidget {
 
     Widget mkTabLabel({required String text, required IconData icon}) {
       return ConstrainedBox(
-        constraints: BoxConstraints(minHeight: 42),
+        constraints: BoxConstraints(minHeight: 48),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 4,
           children: [
-            Icon(size: 24, icon),
+            Icon(size: 22, icon),
             Flexible(
               child: Text(
                 text,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
                 style: TextStyle(
-                  fontSize: 18,
-                  height: 24 / 18,
+                  fontSize: 16,
+                  height: 22 / 16,
                 ).merge(weightVariableTextStyle(context, wght: 500)))),
           ]));
     }
@@ -242,10 +242,10 @@ class ShareSheet extends StatelessWidget {
                     sharedText: sharedText);
                 },
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 7, horizontal: 11),
+              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
               child: AvatarShape(
-                size: 28,
-                borderRadius: 4,
+                size: 32,
+                borderRadius: 8,
                 child: RealmContentNetworkImage(
                   store.resolvedRealmIcon,
                   filterQuality: FilterQuality.medium,
@@ -266,7 +266,7 @@ class ShareSheet extends StatelessWidget {
             indicator: UnderlineTabIndicator(
               borderSide: BorderSide(
                 color: designVariables.iconSelected,
-                width: 4.0)),
+                width: 2.0)),
             dividerHeight: 0,
             splashFactory: NoSplash.splashFactory,
             overlayColor: WidgetStatePropertyAll(Colors.transparent),
@@ -384,8 +384,8 @@ class _ChooseAccountForShareModalState extends State<ChooseAccountForShareModal>
           },
           splashColor: Colors.transparent,
           leading: AvatarShape(
-            size: 56,
-            borderRadius: 4,
+            size: 44,
+            borderRadius: 10,
             child: resolvedRealmIconUrl == null
               ? const SizedBox.shrink()
               : Image.network(

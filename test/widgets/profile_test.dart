@@ -105,7 +105,7 @@ void main() {
       navigatorObserver: testNavObserver,
     );
 
-    final targetWidget = find.byIcon(Icons.email);
+    final targetWidget = find.byIcon(Icons.mail_outlined);
     await tester.ensureVisible(targetWidget);
     await tester.tap(targetWidget);
     check(pushedRoutes).last.isA<WidgetRoute>().page

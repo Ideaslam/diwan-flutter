@@ -786,11 +786,11 @@
     "description": "Term to use to reference the previous day."
   },
   "@zulipAppTitle": {
-    "description": "The name of Zulip. This should be either 'Zulip' or a transliteration."
+    "description": "The name of the app. This should be either 'Diwan' or a transliteration."
   },
   "aboutPageAppVersion": "Rakenduse versioon",
   "aboutPageOpenSourceLicenses": "Avatud lähtekoodiga tarkvara litsentsid",
-  "aboutPageTitle": "Zulipi teave",
+  "aboutPageTitle": "Diwani teave",
   "actionSheetOptionChannelFeed": "Kanali sisuvoog",
   "actionSheetOptionCopyChannelLink": "Kopeeri kanali link",
   "actionSheetOptionCopyMessageLink": "Kopeeri sõnumi link",
@@ -869,8 +869,8 @@
   "emojiReactionsMore": "näita veel",
   "errorAccountLoggedIn": "„{server}“ serveri „{email}“ kasutajakonto on juba sinu kontaktide loendis.",
   "errorAccountLoggedInTitle": "Kasutajakonto on juba sisse loginud",
-  "errorConnectingToServerDetails": "Viga Zulipiga ühendamisel aadressil {serverUrl}. Proovin uuesti:\n\n{error}",
-  "errorConnectingToServerShort": "Viga Zulipiga ühendamisel. Proovin uuesti…",
+  "errorConnectingToServerDetails": "Viga Diwaniga ühendamisel aadressil {serverUrl}. Proovin uuesti:\n\n{error}",
+  "errorConnectingToServerShort": "Viga Diwaniga ühendamisel. Proovin uuesti…",
   "errorCopyingFailed": "Kopeerimine ei õnnestunud",
   "errorCouldNotAccessUploadedFileTitle": "Üleslaaditud faili polnud võimalik kasutada",
   "errorCouldNotConnectTitle": "Ühendumine ei õnnestunud",
@@ -919,8 +919,8 @@
   "markReadOnScrollSettingAlways": "Alati",
   "markReadOnScrollSettingNever": "Mitte kunagi",
   "mentionsPageTitle": "Mainimised",
-  "messageIsEditedLabel": "MUUDETUD",
-  "messageIsMovedLabel": "TEISALDATUD",
+  "messageIsEditedLabel": "Muudetud",
+  "messageIsMovedLabel": "Teisaldatud",
   "messageReportTypeHarassment": "Ahistamine",
   "messageReportTypeInappropriate": "Sobimatu sisu",
   "messageReportTypeNorms": "Rikub kogukonna reegleid",
@@ -935,7 +935,7 @@
   "newDmSheetSearchHintEmpty": "Lisa üks või enam kasutajat",
   "newDmSheetSearchHintSomeSelected": "Lisa veel üks kasutaja…",
   "notifSelfUser": "Sina",
-  "permissionsDeniedCameraAccess": "Pildi üleslaadimiseks anna Zulipile seadistustest täiendavad õigused.",
+  "permissionsDeniedCameraAccess": "Pildi üleslaadimiseks anna Diwanile seadistustest täiendavad õigused.",
   "permissionsNeededOpenSettings": "Ava seadistused",
   "permissionsNeededTitle": "Vajalikud on õigused",
   "pinnedSubscriptionsLabel": "Esiletõstetud",
@@ -952,8 +952,8 @@
   "reportMessageReasonLabel": "Mis on selle sõnumi puhul valesti?",
   "reportMessageSubmitButton": "Saada",
   "reportMessageSuccess": "Oled teatise edastanud",
-  "savingMessageEditFailedLabel": "MUUDATUS POLE SALVESTATUD",
-  "savingMessageEditLabel": "SALVESTAN MUUDATUST…",
+  "savingMessageEditFailedLabel": "Muudatus pole salvestatud",
+  "savingMessageEditLabel": "Salvestan muudatust…",
   "searchMessagesClearButtonTooltip": "Tühjenda",
   "searchMessagesHintText": "Otsi",
   "searchMessagesPageTitle": "Otsing",
@@ -981,7 +981,7 @@
   "themeSettingDark": "Tume kujundus",
   "themeSettingLight": "Hele kujundus",
   "themeSettingSystem": "Süsteemi kujundus",
-  "themeSettingTitle": "KUJUNDUS",
+  "themeSettingTitle": "Kujundus",
   "today": "Täna",
   "topicsButtonTooltip": "Teemad",
   "tryAnotherAccountButton": "Proovi mõnda muud kasutajakontot",
@@ -1008,5 +1008,5 @@
   "wildcardMentionEveryone": "kogu seltskond",
   "wildcardMentionTopic": "teema",
   "yesterday": "Eile",
-  "zulipAppTitle": "Zulip"
+  "zulipAppTitle": "Diwan"
 }

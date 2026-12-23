@@ -10,6 +10,7 @@ import '../model/actions.dart';
 import '../model/localizations.dart';
 import '../model/store.dart';
 import 'about_zulip.dart';
+import 'canvas.dart';
 import 'dialog.dart';
 import 'home.dart';
 import 'login.dart';
@@ -406,17 +407,16 @@ class ChooseAccountPage extends StatelessWidget {
     required Widget title,
     Widget? subtitle,
   }) {
-    final colorScheme = ColorScheme.of(context);
     final designVariables = DesignVariables.of(context);
     final zulipLocalizations = ZulipLocalizations.of(context);
     final materialLocalizations = MaterialLocalizations.of(context);
-    return Card(
-      clipBehavior: Clip.hardEdge,
+    return Material(
+      color: designVariables.soft,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
         title: title,
         subtitle: subtitle,
-        tileColor: colorScheme.secondaryContainer,
-        textColor: colorScheme.onSecondaryContainer,
         trailing: MenuAnchor(
           menuChildren: [
             MenuItemButton(
@@ -454,47 +454,33 @@ class ChooseAccountPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
     final zulipLocalizations = ZulipLocalizations.of(context);
     assert(!PerAccountStoreWidget.debugExistsOf(context));
     final globalStore = GlobalStoreWidget.of(context);
 
-    // Borrowed from [AppBar.build].
-    // See documentation on [ModalRoute.impliesAppBarDismissal]:
-    // > Whether an [AppBar] in the route should automatically add a back button or
-    // > close button.
-    final hasBackButton = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
-
-    return MenuButtonTheme(
-      data: MenuButtonThemeData(style: MenuItemButton.styleFrom(
-        backgroundColor: colorScheme.secondaryContainer,
-        foregroundColor: colorScheme.onSecondaryContainer)),
-      child: Scaffold(
-        appBar: AppBar(
-          titleSpacing: hasBackButton ? null : 16,
-          title: Text(zulipLocalizations.chooseAccountPageTitle),
-          actions: const [ChooseAccountPageOverflowButton()]),
-        body: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Flexible(child: SingleChildScrollView(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    for (final (:accountId, :account) in globalStore.accountEntries)
-                      _buildAccountItem(context,
-                        accountId: accountId,
-                        title: Text(account.realmUrl.toString()),
-                        subtitle: Text(account.email)),
-                  ]))),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: () => Navigator.push(context,
-                    AddAccountPage.buildRoute()),
-                  child: Text(zulipLocalizations.chooseAccountButtonAddAnAccount)),
-              ]))))));
+    return CanvasCardPage(
+      title: zulipLocalizations.chooseAccountPageTitle,
+      actions: const [ChooseAccountPageOverflowButton()],
+      scrollable: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
+              for (final (:accountId, :account) in globalStore.accountEntries)
+                _buildAccountItem(context,
+                  accountId: accountId,
+                  title: Text(account.realmUrl.toString()),
+                  subtitle: Text(account.email)),
+            ]))),
+          if (globalStore.accountEntries.isNotEmpty)
+            const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () => Navigator.push(context,
+              AddAccountPage.buildRoute()),
+            child: Text(zulipLocalizations.chooseAccountButtonAddAnAccount)),
+        ]));
   }
 }
 

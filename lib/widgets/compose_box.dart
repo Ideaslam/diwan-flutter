@@ -39,16 +39,11 @@ import 'theme.dart';
 /// These styles will animate on theme changes (with help from [lerp]).
 class ComposeBoxTheme extends ThemeExtension<ComposeBoxTheme> {
   static final light = ComposeBoxTheme._(
-    boxShadow: null,
+    boxShadow: const [],
   );
 
   static final dark = ComposeBoxTheme._(
-    boxShadow: [BoxShadow(
-      color: DesignVariables.dark.bgTopBar,
-      offset: const Offset(0, -4),
-      blurRadius: 16,
-      spreadRadius: 0,
-    )],
+    boxShadow: const [],
   );
 
   ComposeBoxTheme._({
@@ -588,7 +583,7 @@ class _ContentInput extends StatelessWidget {
   }
 
   static const _verticalPadding = 8.0;
-  static const _fontSize = 17.0;
+  static const _fontSize = 16.0;
   static const _lineHeight = 22.0;
   static const _lineHeightRatio = _lineHeight / _fontSize;
 
@@ -641,7 +636,7 @@ class _ContentInput extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: hintText,
                   hintStyle: TextStyle(
-                    color: designVariables.textInput.withFadedAlpha(0.5)))))))));
+                    color: designVariables.labelSearchPrompt))))))));
   }
 }
 
@@ -832,9 +827,9 @@ class _TopicInputState extends State<_TopicInput> {
     final store = PerAccountStoreWidget.of(context);
 
     final topicTextStyle = TextStyle(
-      fontSize: 20,
-      height: 22 / 20,
-      color: designVariables.textInput.withFadedAlpha(0.9),
+      fontSize: 16,
+      height: 22 / 16,
+      color: designVariables.textInput,
     ).merge(weightVariableTextStyle(context, wght: 600));
 
     // TODO(server-10) simplify away
@@ -842,7 +837,7 @@ class _TopicInputState extends State<_TopicInput> {
 
     final String hintText;
     TextStyle hintStyle = topicTextStyle.copyWith(
-      color: designVariables.textInput.withFadedAlpha(0.5));
+      color: designVariables.labelSearchPrompt);
 
     if (widget.controller.topic.emptyTopicOnly) {
       hintText = store.realmEmptyTopicDisplayName;
@@ -880,10 +875,10 @@ class _TopicInputState extends State<_TopicInput> {
     final decoration = InputDecoration(hintText: hintText, hintStyle: hintStyle);
 
     return Container(
-      padding: const EdgeInsets.only(top: 10, bottom: 9),
+      padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(
         width: 1,
-        color: designVariables.foreground.withFadedAlpha(0.2)))),
+        color: designVariables.borderBar))),
       child: TopicAutocomplete(
         channelId: widget.channelId,
         controller: widget.controller.topic,
@@ -1103,7 +1098,9 @@ abstract class _AttachUploadsButton extends StatelessWidget {
     return SizedBox(
       width: _composeButtonSize,
       child: IconButton(
-        icon: Icon(icon, color: designVariables.foreground.withFadedAlpha(0.5)),
+        icon: Icon(icon, size: 22, color: enabled
+          ? designVariables.icon
+          : designVariables.icon.withFadedAlpha(0.5)),
         tooltip: tooltip(zulipLocalizations),
         onPressed: enabled ? () => _handlePress(context) : null));
   }
@@ -1412,21 +1409,30 @@ class _SendButtonState extends State<_SendButton> {
     final designVariables = DesignVariables.of(context);
     final zulipLocalizations = ZulipLocalizations.of(context);
 
-    final iconColor = _hasValidationErrors
-      ? designVariables.icon.withFadedAlpha(0.5)
-      : designVariables.icon;
+    final (backgroundColor, iconColor) = _hasValidationErrors
+      ? (designVariables.inkDisabled, designVariables.onInkDisabled)
+      : (designVariables.ink, designVariables.onInk);
 
-    return SizedBox(
-      width: _composeButtonSize,
-      child: IconButton(
+    // The painted square is smaller than the button's touch target.
+    return SizedBox.square(dimension: _composeButtonSize,
+      child: Center(child: IconButton(
         tooltip: zulipLocalizations.composeBoxSendTooltip,
-        icon: Icon(ZulipIcons.send,
+        style: IconButton.styleFrom(
+          backgroundColor: backgroundColor,
+          highlightColor: designVariables.onInk.withValues(alpha: 0.15),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size.square(36),
+          minimumSize: const Size.square(36),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(8)))),
+        icon: Icon(ZulipIcons.send, size: 20,
           // We set [Icon.color] instead of [IconButton.color] because the
           // latter implicitly uses colors derived from it to override the
           // ambient [ButtonStyle.overlayColor], where we set the color for
           // the highlight state to match the Figma design.
           color: iconColor),
-        onPressed: _send));
+        onPressed: _send)));
   }
 }
 
@@ -1455,7 +1461,8 @@ class _ComposeBoxContainer extends StatelessWidget {
 
   Widget _paddedBody() {
     assert(body != null);
-    return SafeArea(minimum: const EdgeInsets.symmetric(horizontal: 8),
+    return SafeArea(
+      minimum: EdgeInsets.fromLTRB(12, banner == null ? 8 : 0, 12, 8),
       child: body!);
   }
 
@@ -1478,7 +1485,6 @@ class _ComposeBoxContainer extends StatelessWidget {
 
     return Container(width: double.infinity,
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: designVariables.borderBar)),
         boxShadow: ComposeBoxTheme.of(context).boxShadow,
       ),
       child: Material(
@@ -1522,7 +1528,7 @@ abstract class _ComposeBoxBody extends StatelessWidget {
         //     https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=3707-41711&node-type=frame&t=sSYomsJzGCt34D8N-0
         highlightColor: designVariables.editorButtonPressedBg,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(4)))));
+          borderRadius: BorderRadius.all(Radius.circular(8)))));
 
     final composeButtonsEnabled = getComposeButtonsEnabled(context);
     final composeButtons = [
@@ -1535,26 +1541,31 @@ abstract class _ComposeBoxBody extends StatelessWidget {
     final sendButton = buildSendButton();
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: MessageListPage.maxContentWidth),
-      child: Column(children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Theme(
-            data: inputThemeData,
-            child: Column(children: [
-              ?topicInput,
-              buildContentInput(),
-            ]))),
-        SizedBox(
-          height: _composeButtonSize,
-          child: IconButtonTheme(
-            data: iconButtonThemeData,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(children: composeButtons),
-                ?sendButton,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: designVariables.inputBorder),
+          borderRadius: BorderRadius.circular(12)),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Theme(
+              data: inputThemeData,
+              child: Column(children: [
+                ?topicInput,
+                buildContentInput(),
               ]))),
-      ]));
+          SizedBox(
+            height: _composeButtonSize,
+            child: IconButtonTheme(
+              data: iconButtonThemeData,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(children: composeButtons),
+                  ?sendButton,
+                ]))),
+          ])));
   }
 }
 
@@ -1838,11 +1849,10 @@ class _Banner extends StatelessWidget {
   //   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=4031-17029&m=dev
   final Widget? trailing;
 
-  /// Whether to apply `end: 8` in [SafeArea.minimum].
+  /// Whether to pad the end of the banner by 8px.
   ///
   /// Pass `false` when the [trailing] element
-  /// is meant to abut the edge of the screen
-  /// in the common case that there are no horizontal device insets.
+  /// is meant to abut the edge of the banner.
   ///
   /// Defaults to `true`.
   final bool padEnd;
@@ -1862,31 +1872,31 @@ class _Banner extends StatelessWidget {
 
     final labelTextStyle = TextStyle(
       fontSize: useSmallerText
-        ? 16
-        : 17,
+        ? 14
+        : 15,
       height: useSmallerText
-        ? 18 / 16
-        : 22 / 17,
+        ? 18 / 14
+        : 20 / 15,
       color: labelColor,
-    ).merge(weightVariableTextStyle(context, wght: 600));
+    ).merge(weightVariableTextStyle(context, wght: 500));
 
-    return DecoratedBox(
-      decoration: BoxDecoration(color: backgroundColor),
-      child: SafeArea(
-        minimum: EdgeInsetsDirectional.only(start: 8, end: padEnd ? 8 : 0)
-          // (SafeArea.minimum doesn't take an EdgeInsetsDirectional)
-          .resolve(Directionality.of(context)),
-        child: Align(
-          alignment: .topCenter, // Center the content when its max width is reached.
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: MessageListPage.maxContentWidth),
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      child: Align(
+        alignment: .topCenter, // Center the content when its max width is reached.
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: MessageListPage.maxContentWidth),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              borderRadius: BorderRadius.circular(12)),
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 8),
+              padding: EdgeInsetsDirectional.only(start: 12, end: padEnd ? 8 : 0),
               child: Row(
                 children: [
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Text(
                         style: labelTextStyle,
                         textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5),

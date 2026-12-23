@@ -74,8 +74,8 @@ class ZulipBanner extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 9),
                 child: Text(
                   style: TextStyle(
-                    fontSize: 16,
-                    height: 18 / 16,
+                    fontSize: 15,
+                    height: 20 / 15,
                     color: labelColor,
                   ).merge(weightVariableTextStyle(context, wght: 400)),
                   textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5),
@@ -151,14 +151,14 @@ class FloatingBanner extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(6)),
+        borderRadius: BorderRadius.circular(12)),
       child: SizedBox(width: double.infinity,
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 5, 8, 5),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Text(
             style: TextStyle(
-              fontSize: 17,
-              height: 1.30,
+              fontSize: 15,
+              height: 20 / 15,
               color: labelColor,
             ).merge(weightVariableTextStyle(context, wght: 500)),
             label))));

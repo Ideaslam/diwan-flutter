@@ -263,7 +263,7 @@ class ComposeAutocomplete extends AutocompleteField<ComposeAutocompleteQuery, Co
       },
       highlightColor: designVariables.editorButtonPressedBg,
       splashFactory: NoSplash.splashFactory,
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: BorderRadius.circular(8),
       child: child);
   }
 }
@@ -314,7 +314,7 @@ class MentionAutocompleteItem extends StatelessWidget {
         avatar = Avatar(
           userId: userId,
           size: 36,
-          borderRadius: 4,
+          borderRadius: 8,
           backgroundColor: designVariables.contextMenuBg,
         );
         label = store.userDisplayName(userId);
@@ -342,8 +342,8 @@ class MentionAutocompleteItem extends StatelessWidget {
     final labelWidget = Row(children: [
       Flexible(child: Text(label,
         style: TextStyle(
-          fontSize: 18,
-          height: 20 / 18,
+          fontSize: 16,
+          height: 20 / 16,
           color: designVariables.contextMenuItemLabel,
         ).merge(weightVariableTextStyle(context,
             wght: sublabel == null ? 500 : 600)),
@@ -356,7 +356,7 @@ class MentionAutocompleteItem extends StatelessWidget {
       sublabel,
       style: TextStyle(
         fontSize: 14,
-        height: 16 / 14,
+        height: 18 / 14,
         color: designVariables.contextMenuItemMeta),
       overflow: TextOverflow.ellipsis,
       maxLines: 1);
@@ -365,7 +365,7 @@ class MentionAutocompleteItem extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 8, 4),
       child: Row(children: [
         avatar,
-        const SizedBox(width: 6),
+        const SizedBox(width: 10),
         Expanded(child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,7 +396,7 @@ class _ChannelLinkAutocompleteItem extends StatelessWidget {
           Expanded(child: Text(channel.name,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 18, height: 20 / 18,
+              fontSize: 16, height: 20 / 16,
               color: DesignVariables.of(context).contextMenuItemLabel,
             ).merge(weightVariableTextStyle(context, wght: 600)))),
           // TODO(#1945): show channel description
@@ -451,7 +451,7 @@ class EmojiAutocompleteItem extends StatelessWidget {
         ],
         Expanded(
           child: Text(
-            style: TextStyle(fontSize: 17, height: 18 / 17,
+            style: TextStyle(fontSize: 16, height: 20 / 16,
               color: designVariables.contextMenuItemLabel),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -502,8 +502,8 @@ class TopicAutocomplete extends AutocompleteField<TopicAutocompleteQuery, TopicA
     final designVariables = DesignVariables.of(context);
 
     final style = TextStyle(
-      fontSize: 17,
-      height: 20 / 17,
+      fontSize: 16,
+      height: 20 / 16,
       color: designVariables.contextMenuItemLabel,
     ).merge(weightVariableTextStyle(context, wght: 500));
 
@@ -513,7 +513,7 @@ class TopicAutocomplete extends AutocompleteField<TopicAutocompleteQuery, TopicA
       },
       highlightColor: designVariables.editorButtonPressedBg,
       splashFactory: NoSplash.splashFactory,
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: BorderRadius.circular(8),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: 44),
         child: Padding(

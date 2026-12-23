@@ -25,6 +25,8 @@ void main() {
     void doCheck(
       String description, {
       required Widget button,
+      double? fontSize,
+      double? letterSpacing,
       double? ambientTextScaleFactor,
     }) {
       testWidgets(description, (tester) async {
@@ -37,9 +39,10 @@ void main() {
           child: button));
         await tester.pump();
         final context = tester.element(find.text(buttonText));
-        final expectedFontSize = Theme.of(context).textTheme.labelLarge!.fontSize!;
-        final expectedLetterSpacing = proportionalLetterSpacing(context,
-          0.01, baseFontSize: expectedFontSize);
+        final expectedFontSize = fontSize
+          ?? Theme.of(context).textTheme.labelLarge!.fontSize!;
+        final expectedLetterSpacing = letterSpacing
+          ?? proportionalLetterSpacing(context, 0.01, baseFontSize: expectedFontSize);
         check((context.renderObject as RenderParagraph).text.style!)
           ..fontSize.equals(expectedFontSize)
           ..letterSpacing.equals(expectedLetterSpacing);
@@ -47,13 +50,16 @@ void main() {
     }
 
     doCheck('with device text size adjusted',
+      fontSize: 16, letterSpacing: 0,
       ambientTextScaleFactor: 2.0,
       button: ElevatedButton(onPressed: () {}, child: const Text(buttonText)));
 
     doCheck('ElevatedButton',
+      fontSize: 16, letterSpacing: 0,
       button: ElevatedButton(onPressed: () {}, child: const Text(buttonText)));
 
     doCheck('FilledButton',
+      fontSize: 16, letterSpacing: 0,
       button: FilledButton(onPressed: () {}, child: const Text(buttonText)));
 
     // IconButton can't have text; skip
@@ -69,6 +75,7 @@ void main() {
         child: const SubmenuButton(menuChildren: [], child: Text(buttonText))));
 
     doCheck('OutlinedButton',
+      fontSize: 16, letterSpacing: 0,
       button: OutlinedButton(onPressed: () {}, child: const Text(buttonText)));
 
     doCheck('SegmentedButton',

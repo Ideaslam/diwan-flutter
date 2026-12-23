@@ -1,5 +1,5 @@
 {
-  "aboutPageTitle": "About Zulip",
+  "aboutPageTitle": "About Diwan",
   "@aboutPageTitle": {
     "description": "Title for About Zulip page."
   },
@@ -18,6 +18,14 @@
   "aboutPageOpenSourceLicenses": "Open-source licenses",
   "@aboutPageOpenSourceLicenses": {
     "description": "Item title in About Zulip page to navigate to Licenses page"
+  },
+  "aboutPageBasedOnZulip": "Based on Zulip",
+  "@aboutPageBasedOnZulip": {
+    "description": "Item title in About page, linking to the Zulip mobile app, which this app is made from. 'Zulip' here is the name of that other project, and is not translated."
+  },
+  "aboutPageCredit": "Diwan is made from the open-source Zulip mobile app, under the Apache License 2.0.",
+  "@aboutPageCredit": {
+    "description": "Text in About page, crediting the Zulip mobile app, which this app is made from."
   },
   "chooseAccountPageTitle": "Choose account",
   "@chooseAccountPageTitle": {
@@ -88,7 +96,7 @@
   "@permissionsNeededOpenSettings": {
     "description": "Button label for permissions dialog button that opens the system settings screen."
   },
-  "permissionsDeniedCameraAccess": "To upload an image, please grant Zulip additional permissions in Settings.",
+  "permissionsDeniedCameraAccess": "To upload an image, please grant Diwan additional permissions in Settings.",
   "@permissionsDeniedCameraAccess": {
     "description": "Message for dialog asking the user to grant permissions for camera access."
   },
@@ -508,11 +516,11 @@
       "message": {"type": "String", "example": "Invalid format"}
     }
   },
-  "errorConnectingToServerShort": "Error connecting to Zulip. Retrying…",
+  "errorConnectingToServerShort": "Error connecting to Diwan. Retrying…",
   "@errorConnectingToServerShort": {
     "description": "Short error message for a generic unknown error connecting to the server."
   },
-  "errorConnectingToServerDetails": "Error connecting to Zulip at {serverUrl}. Will retry:\n\n{error}",
+  "errorConnectingToServerDetails": "Error connecting to Diwan at {serverUrl}. Will retry:\n\n{error}",
   "@errorConnectingToServerDetails": {
     "description": "Dialog error message for a generic unknown error connecting to the server with details.",
     "placeholders": {
@@ -520,11 +528,11 @@
       "error": {"type": "String", "example": "Invalid format"}
     }
   },
-  "errorHandlingEventTitle": "Error handling a Zulip event. Retrying connection…",
+  "errorHandlingEventTitle": "Error handling a Diwan event. Retrying connection…",
   "@errorHandlingEventTitle": {
     "description": "Error title on failing to handle a Zulip server event."
   },
-  "errorHandlingEventDetails": "Error handling a Zulip event from {serverUrl}; will retry.\n\nError: {error}\n\nEvent: {event}",
+  "errorHandlingEventDetails": "Error handling a Diwan event from {serverUrl}; will retry.\n\nError: {error}\n\nEvent: {event}",
   "@errorHandlingEventDetails": {
     "description": "Error details on failing to handle a Zulip server event.",
     "placeholders": {
@@ -660,11 +668,11 @@
   "@editAlreadyInProgressMessage": {
     "description": "Error message when a message edit cannot be saved because there is another edit already in progress."
   },
-  "savingMessageEditLabel": "SAVING EDIT…",
+  "savingMessageEditLabel": "Saving edit…",
   "@savingMessageEditLabel": {
     "description": "Text on a message in the message list saying that a message edit request is processing. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)"
   },
-  "savingMessageEditFailedLabel": "EDIT NOT SAVED",
+  "savingMessageEditFailedLabel": "Edit not saved",
   "@savingMessageEditFailedLabel": {
     "description": "Text on a message in the message list saying that a message edit request failed. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)"
   },
@@ -825,7 +833,7 @@
   "@emptyMessageListSelfDmHeader": {
     "description": "Placeholder for the self-DM page when there are no messages."
   },
-  "emptyMessageListSelfDmMessage": "Use this space for personal notes, or to test out Zulip features.",
+  "emptyMessageListSelfDmMessage": "Use this space for personal notes, or to test out Diwan features.",
   "@emptyMessageListSelfDmMessage": {
     "description": "Extra detail in the placeholder for the self-DM page when there are no messages."
   },
@@ -969,11 +977,11 @@
   "@loginAddAnAccountPageTitle": {
     "description": "Title for page to add a Zulip account."
   },
-  "loginRealmUrlLabel": "Your Zulip organization URL",
+  "loginRealmUrlLabel": "Your Diwan organization URL",
   "@loginRealmUrlLabel": {
     "description": "Label in login page for Zulip realm/org URL entry."
   },
-  "loginRealmUrlHelperText": "This is the address you would use to open Zulip in a browser.",
+  "loginRealmUrlHelperText": "This is the address you would use to open Diwan in a browser.",
   "@loginRealmUrlHelperText": {
     "description": "Helper text below the Zulip organization URL entry field on the login page."
   },
@@ -1031,7 +1039,7 @@
   "@errorContentToInsertIsEmpty": {
     "description": "Error message when the rich content to be inserted is empty or cannot be accessed."
   },
-  "errorServerVersionNotAllowedMessage": "{url} is running Zulip Server {zulipVersion}, which is unsupported. The minimum supported version is Zulip Server {minAllowedZulipVersion}.",
+  "errorServerVersionNotAllowedMessage": "{url} is running Diwan Server {zulipVersion}, which is unsupported. The minimum supported version is Diwan Server {minAllowedZulipVersion}.",
   "@errorServerVersionNotAllowedMessage": {
     "description": "Error message in the dialog for when the Zulip Server version is not allowed.",
     "placeholders": {
@@ -1040,7 +1048,7 @@
       "minAllowedZulipVersion": {"type": "String", "example": "4.0"}
     }
   },
-  "serverCompatBannerAdminMessage": "{url} is running Zulip Server {zulipVersion}, which is unsupported. Please upgrade your server as soon as possible.",
+  "serverCompatBannerAdminMessage": "{url} is running Diwan Server {zulipVersion}, which is unsupported. Please upgrade your server as soon as possible.",
   "@serverCompatBannerAdminMessage": {
     "description": "Banner message shown to server admins when the server version is no longer supported.",
     "placeholders": {
@@ -1048,7 +1056,7 @@
       "zulipVersion": {"type": "String", "example": "9.0"}
     }
   },
-  "serverCompatBannerUserMessage": "{url} is running Zulip Server {zulipVersion}, which is unsupported. Please contact your server administrator about upgrading.",
+  "serverCompatBannerUserMessage": "{url} is running Diwan Server {zulipVersion}, which is unsupported. Please contact your server administrator about upgrading.",
   "@serverCompatBannerUserMessage": {
     "description": "Banner message shown to non-admin users when the server version is no longer supported.",
     "placeholders": {
@@ -1570,15 +1578,15 @@
   "@navBarMenuLabel": {
     "description": "Label for the Menu button on the bottom navigation bar."
   },
-  "messageIsEditedLabel": "EDITED",
+  "messageIsEditedLabel": "Edited",
   "@messageIsEditedLabel": {
     "description": "Label for an edited message. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)"
   },
-  "messageIsMovedLabel": "MOVED",
+  "messageIsMovedLabel": "Moved",
   "@messageIsMovedLabel": {
     "description": "Label for a moved message. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)"
   },
-  "messageNotSentLabel": "MESSAGE NOT SENT",
+  "messageNotSentLabel": "Message not sent",
   "@messageNotSentLabel": {
     "description": "Text on a message in the message list saying that a send message request failed. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)"
   },
@@ -1589,7 +1597,7 @@
       "voterNames": {"type":  "String", "example": "Alice, Bob, Chad"}
     }
   },
-  "themeSettingTitle": "THEME",
+  "themeSettingTitle": "Theme",
   "@themeSettingTitle": {
     "description": "Title for theme setting. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)"
   },
@@ -1665,7 +1673,7 @@
   "@experimentalFeatureSettingsPageTitle": {
     "description": "Title of settings page for experimental, in-development features"
   },
-  "experimentalFeatureSettingsWarning": "These options enable features which are still under development and not ready. They may not work, and may cause issues in other areas of the app.\n\nThe purpose of these settings is for experimentation by people working on developing Zulip.",
+  "experimentalFeatureSettingsWarning": "These options enable features which are still under development and not ready. They may not work, and may cause issues in other areas of the app.\n\nThe purpose of these settings is for experimentation by people working on developing Diwan.",
   "@experimentalFeatureSettingsWarning": {
     "description": "Warning text on settings page for experimental, in-development features"
   },
@@ -1717,9 +1725,9 @@
   "@scrollToBottomTooltip": {
     "description": "Tooltip for button to scroll to bottom."
   },
-  "zulipAppTitle": "Zulip",
+  "zulipAppTitle": "Diwan",
   "@zulipAppTitle": {
-    "description": "The name of Zulip. This should be either 'Zulip' or a transliteration."
+    "description": "The name of the app. This should be either 'Diwan' or a transliteration."
   },
   "topicListEmptyPlaceholderHeader": "There are no topics here yet.",
   "@topicListEmptyPlaceholderHeader": {

@@ -70,9 +70,9 @@ void main() {
     addTearDown(tester.view.reset);
     await prepare(tester);
 
-    final lastElementFinder = GlobalSettingsStore.experimentalFeatureFlags.isNotEmpty
+    final lastElementFinder = (GlobalSettingsStore.experimentalFeatureFlags.isNotEmpty
       ? find.text("Experimental features")
-      : find.text("Mark messages as read on scroll");
+      : find.text("Mark messages as read on scroll")).hitTestable();
     check(lastElementFinder).findsNothing();
 
     await tester.scrollUntilVisible(lastElementFinder, 100);

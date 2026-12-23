@@ -60,6 +60,18 @@ void main() {
     check(find.text('The app’s version information was not found.')).findsOne();
   });
 
+  testWidgets('credits Zulip, with a link', (tester) async {
+    await prepare(tester);
+    check(find.textContaining('open-source Zulip mobile app')).findsOne();
+
+    await tester.tap(find.text('Based on Zulip'));
+    await tester.pump(); // onPressed runs in a post-frame callback
+    check(testBinding.takeLaunchUrlCalls()).single.equals((
+      url: Uri.parse('https://github.com/zulip/zulip-flutter'),
+      mode: .inAppBrowserView,
+    ));
+  });
+
   testWidgets('tap open-source licenses opens the license page', (tester) async {
     await prepare(tester);
 

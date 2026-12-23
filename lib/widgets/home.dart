@@ -14,6 +14,7 @@ import 'app.dart';
 import 'app_bar.dart';
 import 'banner.dart';
 import 'button.dart';
+import 'canvas.dart';
 import 'color.dart';
 import 'icons.dart';
 import 'image.dart';
@@ -120,29 +121,43 @@ class _HomePageState extends State<HomePage> {
       (_HomePageTab.directMessages, RecentDmConversationsPageBody()),
     ];
 
-    return Scaffold(
-      appBar: ZulipAppBar(titleSpacing: 16,
-        title: Semantics(
-          identifier: HomePage.titleSemanticsIdentifier,
-          namesRoute: true,
-          child: Text(_currentTabTitle)),
-        actions: _currentTabAppBarActions),
-      body: Column(
-        children: [
-          _ServerCompatBanner(),
-          Expanded(
-            child: Semantics(
-              role: SemanticsRole.tabPanel,
-              identifier: HomePage.contentSemanticsIdentifier,
-              container: true,
-              explicitChildNodes: true,
-              child: Stack(
-                children: [
-                  for (final (tab, body) in pageBodies)
-                    Offstage(offstage: tab != _tab.value, child: body),
-                ]))),
-        ]),
-      bottomNavigationBar: _BottomNavBar(tabNotifier: _tab));
+    final designVariables = DesignVariables.of(context);
+    final appBar = ZulipAppBar.onCanvas(titleSpacing: 16,
+      title: Semantics(
+        identifier: HomePage.titleSemanticsIdentifier,
+        namesRoute: true,
+        child: Text(_currentTabTitle)),
+      actions: _currentTabAppBarActions);
+
+    return Stack(children: [
+      PositionedDirectional(top: 0, start: 0, end: 0,
+        height: MediaQuery.paddingOf(context).top
+          + appBar.preferredSize.height + kWindowRadius,
+        child: const DiwanCanvas()),
+      Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: appBar,
+        body: Material(
+          color: designVariables.mainBackground,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(kWindowRadius)),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              _ServerCompatBanner(),
+              Expanded(
+                child: Semantics(
+                  role: SemanticsRole.tabPanel,
+                  identifier: HomePage.contentSemanticsIdentifier,
+                  container: true,
+                  explicitChildNodes: true,
+                  child: Stack(
+                    children: [
+                      for (final (tab, body) in pageBodies)
+                        Offstage(offstage: tab != _tab.value, child: body),
+                    ]))),
+            ])),
+        bottomNavigationBar: _BottomNavBar(tabNotifier: _tab)),
+    ]);
   }
 }
 
@@ -202,7 +217,7 @@ class _BottomNavBar extends StatelessWidget {
           heightFactor: 1,
           child: ConstrainedBox(
             // TODO(design): determine a suitable max width for bottom nav bar
-            constraints: const BoxConstraints(maxWidth: 600, minHeight: 48),
+            constraints: const BoxConstraints(maxWidth: 600, minHeight: 56),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -322,7 +337,7 @@ class _NavigationBarButton extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.all(Radius.circular(4)),
+          borderRadius: BorderRadius.all(Radius.circular(8)),
           // TODO(#417): Disable splash effects for all buttons globally.
           splashFactory: NoSplash.splashFactory,
           highlightColor: designVariables.navigationButtonBg,
@@ -331,18 +346,21 @@ class _NavigationBarButton extends StatelessWidget {
             // (Added 3px horizontal padding not present in Figma, to make the
             // text wrap before getting too close to the button's edge, which is
             // visible on tap-down.)
-            padding: const EdgeInsets.fromLTRB(3, 6, 3, 3),
+            padding: const EdgeInsets.fromLTRB(3, 8, 3, 6),
             child: Column(
-              spacing: 3,
+              spacing: 4,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, size: 24, color: color),
                 Flexible(
-                  child: Text(
-                    label,
-                    style: TextStyle(fontSize: 12, color: color, height: 12 / 12),
-                    textAlign: TextAlign.center,
-                    textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5))),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(fontSize: 12, color: color, height: 14 / 12)
+                        .merge(weightVariableTextStyle(context, wght: selected ? 600 : 500)),
+                      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5)))),
               ])))));
 
     result = MergeSemantics(
@@ -433,7 +451,7 @@ class _MainMenu extends StatelessWidget {
             top: 8, bottom: 8,
             color: designVariables.bgBotBar,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
               child: Column(children: menuItems)))),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
@@ -486,14 +504,14 @@ class _MainMenuHeaderState extends State<_MainMenuHeader> {
           opacity: _isPressed ? 0.5 : 1,
           duration: const Duration(milliseconds: 100),
           child: Padding(
-            padding: const EdgeInsets.only(top: 6, left: 12, right: 12),
+            padding: const EdgeInsets.only(top: 12, left: 20, right: 20),
             child: Row(spacing: 12, children: [
               Flexible(child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(spacing: 8, children: [
+                child: Row(spacing: 12, children: [
                   AvatarShape(
-                    size: 28,
-                    borderRadius: 4,
+                    size: 36,
+                    borderRadius: 8,
                     child: RealmContentNetworkImage(
                       store.resolvedRealmIcon,
                       filterQuality: FilterQuality.medium,
@@ -502,8 +520,8 @@ class _MainMenuHeaderState extends State<_MainMenuHeader> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: designVariables.title,
-                      fontSize: 20,
-                      height: 24 / 20,
+                      fontSize: 18,
+                      height: 24 / 18,
                     ).merge(weightVariableTextStyle(context, wght: 600)))),
                 ]))),
               Icon(ZulipIcons.arrow_left_right,
@@ -576,7 +594,7 @@ abstract class MenuButton extends StatelessWidget {
       // Make this transparent so that we can have full control of these colors.
       overlayColor: Colors.transparent,
       splashFactory: NoSplash.splashFactory,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     ).copyWith(
       backgroundColor: WidgetStateColor.fromMap({
         WidgetState.hovered: designVariables.bgMenuButtonActive.withFadedAlpha(0.5),
@@ -598,14 +616,14 @@ abstract class MenuButton extends StatelessWidget {
       child: TextButton(
         onPressed: () => _handlePress(context),
         style: buttonStyle,
-        child: Row(spacing: 8, children: [
+        child: Row(spacing: 12, children: [
           SizedBox.square(dimension: _iconSize,
             child: buildLeading(context)),
           Expanded(child: Text(label(zulipLocalizations),
             // TODO(design): determine if we prefer to wrap
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 19, height: 23 / 19)
-              .merge(weightVariableTextStyle(context, wght: selected ? 600 : 400)))),
+            style: const TextStyle(fontSize: 16, height: 24 / 16)
+              .merge(weightVariableTextStyle(context, wght: selected ? 600 : 500)))),
           ?trailing,
         ])));
   }
@@ -666,7 +684,6 @@ class _InboxButton extends _NavigationBarMenuButton {
       kind: CounterBadgeKind.unread,
       style: CounterBadgeStyle.mainMenu,
       count: unreadCount,
-      channelIdForBackground: null,
     );
   }
 
@@ -694,7 +711,6 @@ class _MentionsButton extends MenuButton {
       kind: CounterBadgeKind.unread,
       style: CounterBadgeStyle.mainMenu,
       count: unreadCount,
-      channelIdForBackground: null,
     );
   }
 
@@ -724,7 +740,6 @@ class _StarredMessagesButton extends MenuButton {
       kind: CounterBadgeKind.quantity,
       style: CounterBadgeStyle.mainMenu,
       count: store.starredMessages.length,
-      channelIdForBackground: null,
     );
   }
 
@@ -788,7 +803,6 @@ class _DirectMessagesButton extends _NavigationBarMenuButton {
       kind: CounterBadgeKind.unread,
       style: CounterBadgeStyle.mainMenu,
       count: unreadCount,
-      channelIdForBackground: null,
     );
   }
 

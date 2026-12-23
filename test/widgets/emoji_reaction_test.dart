@@ -21,6 +21,7 @@ import 'package:zulip/widgets/content.dart';
 import 'package:zulip/widgets/emoji_reaction.dart';
 import 'package:zulip/widgets/icons.dart';
 import 'package:zulip/widgets/message_list.dart';
+import 'package:zulip/widgets/text.dart';
 
 import '../api/fake_api.dart';
 import '../example_data.dart' as eg;
@@ -49,8 +50,8 @@ void main() {
   // pending at the end of the test, which fails the test.
   setUpAll(() async {
     // TODO do this more centrally, or put in reusable helper
-    final Future<ByteData> font = rootBundle.load('assets/Source_Sans_3/SourceSans3VF-Upright.otf');
-    final fontLoader = FontLoader('Source Sans 3')..addFont(font);
+    final Future<ByteData> font = rootBundle.load('assets/Inter/Inter.ttf');
+    final fontLoader = FontLoader(kDefaultFontFamily)..addFont(font);
     await fontLoader.load();
   });
 

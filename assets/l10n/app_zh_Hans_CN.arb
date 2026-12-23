@@ -1240,11 +1240,11 @@
     "description": "Term to use to reference the previous day."
   },
   "@zulipAppTitle": {
-    "description": "The name of Zulip. This should be either 'Zulip' or a transliteration."
+    "description": "The name of the app. This should be either 'Diwan' or a transliteration."
   },
   "aboutPageAppVersion": "App 版本",
   "aboutPageOpenSourceLicenses": "开源许可",
-  "aboutPageTitle": "关于 Zulip",
+  "aboutPageTitle": "关于 Diwan",
   "actionSheetOptionChannelFeed": "频道动态",
   "actionSheetOptionCopyChannelLink": "复制频道链接",
   "actionSheetOptionCopyMessageLink": "复制消息链接",
@@ -1335,8 +1335,8 @@
   "emptyMessageListSearch": "没有搜索结果。",
   "errorAccountLoggedIn": "在 {server} 的账号 {email} 已经在您的账号列表了。",
   "errorAccountLoggedInTitle": "已经登入该账号",
-  "errorConnectingToServerDetails": "未能连接到在 {serverUrl} 的 Zulip 服务器。即将重连：\n\n{error}",
-  "errorConnectingToServerShort": "未能连接到 Zulip. 重试中…",
+  "errorConnectingToServerDetails": "未能连接到在 {serverUrl} 的 Diwan 服务器。即将重连：\n\n{error}",
+  "errorConnectingToServerShort": "未能连接到 Diwan. 重试中…",
   "errorContentNotInsertedTitle": "未插入内容",
   "errorContentToInsertIsEmpty": "要插入的文件为空或无法访问。",
   "errorCopyingFailed": "未能复制消息文本",
@@ -1355,8 +1355,8 @@
   "errorFilesTooLarge": "{num, plural, other{{num} 个您上传的文件}}大小超过了该组织 {maxFileUploadSizeMib} MiB 的限制：\n\n{listMessage}",
   "errorFilesTooLargeTitle": "{num, plural, =1{文件} other{文件}}太大",
   "errorFollowTopicFailed": "未能关注话题",
-  "errorHandlingEventDetails": "处理来自 {serverUrl} 的 Zulip 事件时发生了一些问题。即将重连。\n\n错误：{error}\n\n事件：{event}",
-  "errorHandlingEventTitle": "处理 Zulip 事件时发生了一些问题。即将重连…",
+  "errorHandlingEventDetails": "处理来自 {serverUrl} 的 Diwan 事件时发生了一些问题。即将重连。\n\n错误：{error}\n\n事件：{event}",
+  "errorHandlingEventTitle": "处理 Diwan 事件时发生了一些问题。即将重连…",
   "errorInvalidApiKeyMessage": "您在 {url} 的账号无法被登入。请重试或者使用另外的账号。",
   "errorInvalidResponse": "服务器的回复不合法。",
   "errorLoginCouldNotConnect": "未能连接到服务器：\n{url}",
@@ -1380,7 +1380,7 @@
   "errorRequestFailed": "网络请求失败；HTTP 状态码 {httpStatus}",
   "errorResolveTopicFailedTitle": "未能将话题标记为解决",
   "errorServerMessage": "服务器：\n\n{message}",
-  "errorServerVersionNotAllowedMessage": "{url} 运行的 Zulip 服务器版本 {zulipVersion} 过低。该客户端只支持 {minAllowedZulipVersion} 及以后的服务器版本。",
+  "errorServerVersionNotAllowedMessage": "{url} 运行的 Diwan 服务器版本 {zulipVersion} 过低。该客户端只支持 {minAllowedZulipVersion} 及以后的服务器版本。",
   "errorSharingAccountNotLoggedIn": "尚未登录任何账号。请登录账号后再次尝试。",
   "errorSharingFailed": "分享失败",
   "errorSharingTitle": "分享内容失败",
@@ -1453,7 +1453,7 @@
   "notifSelfUser": "您",
   "onePersonTyping": "{typist}正在输入…",
   "openLinksWithInAppBrowser": "使用内置浏览器打开链接",
-  "permissionsDeniedCameraAccess": "上传图片前，请在设置中授予 Zulip 相应的权限。",
+  "permissionsDeniedCameraAccess": "上传图片前，请在设置中授予 Diwan 相应的权限。",
   "permissionsNeededOpenSettings": "打开设置",
   "permissionsNeededTitle": "需要额外权限",
   "pinnedSubscriptionsLabel": "置顶",
@@ -1553,5 +1553,5 @@
   "wildcardMentionTopic": "话题",
   "wildcardMentionTopicDescription": "通知话题",
   "yesterday": "昨天",
-  "zulipAppTitle": "Zulip"
+  "zulipAppTitle": "Diwan"
 }

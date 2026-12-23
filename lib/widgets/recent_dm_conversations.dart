@@ -5,6 +5,8 @@ import '../model/narrow.dart';
 import '../model/recent_dm_conversations.dart';
 import '../model/unreads.dart';
 import 'action_sheet.dart';
+import 'canvas.dart';
+import 'counter_badge.dart';
 import 'icons.dart';
 import 'message_list.dart';
 import 'new_dm_sheet.dart';
@@ -12,7 +14,6 @@ import 'page.dart';
 import 'store.dart';
 import 'text.dart';
 import 'theme.dart';
-import 'counter_badge.dart';
 import 'user.dart';
 
 typedef OnDmSelectCallback = void Function(DmNarrow narrow);
@@ -149,8 +150,9 @@ class _RecentDmConversationsPageBodyState extends State<RecentDmConversationsPag
                   unreadCount: unreadsModel!.countInDmNarrow(narrow),
                   onDmSelect: _handleDmSelect);
               })),
-        Positioned(
-          bottom: bottomInsets + 21,
+        PositionedDirectional(
+          bottom: bottomInsets + 16,
+          end: 16,
           child: _NewDmButton(onDmSelect: _handleDmSelectForNewDms)),
       ]);
   }
@@ -178,12 +180,12 @@ class RecentDmConversationsItem extends StatelessWidget {
       case []:
         title = TextSpan(text: store.selfUser.fullName, children: [
           UserStatusEmoji.asWidgetSpan(userId: store.selfUserId,
-            fontSize: 17, textScaler: MediaQuery.textScalerOf(context)),
+            fontSize: 16, textScaler: MediaQuery.textScalerOf(context)),
         ]);
       case [var otherUserId]:
         title = TextSpan(text: store.userDisplayName(otherUserId), children: [
           UserStatusEmoji.asWidgetSpan(userId: otherUserId,
-            fontSize: 17, textScaler: MediaQuery.textScalerOf(context)),
+            fontSize: 16, textScaler: MediaQuery.textScalerOf(context)),
         ]);
       default:
         title = TextSpan(
@@ -193,41 +195,35 @@ class RecentDmConversationsItem extends StatelessWidget {
           text: narrow.otherRecipientIds.map(store.userDisplayName).join(', '));
     }
 
-    // TODO(design) check if this is the right variable
-    final backgroundColor = designVariables.background;
-    return Material(
-      color: backgroundColor,
-      child: InkWell(
-        onTap: () => onDmSelect(narrow),
-        onLongPress: () => showDmActionSheet(context, narrow: narrow),
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            Padding(padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 0, 8),
-              child: DmConversationAvatar(
-                narrow: narrow,
-                backgroundColor: backgroundColor)),
-            const SizedBox(width: 8),
-            Expanded(child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Text.rich(
-                style: TextStyle(
-                  fontSize: 17,
-                  height: (20 / 17),
-                  // TODO(design) check if this is the right variable
-                  color: designVariables.labelMenuButton,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                title))),
-            const SizedBox(width: 12),
-            unreadCount > 0
-              ? Padding(padding: const EdgeInsetsDirectional.only(end: 16),
-                child: CounterBadge(
-                  kind: CounterBadgeKind.unread,
-                  channelIdForBackground: null,
-                  count: unreadCount))
-            : const SizedBox(),
-          ]))));
+    return ListRow(
+      minHeight: 52,
+      onTap: () => onDmSelect(narrow),
+      onLongPress: () => showDmActionSheet(context, narrow: narrow),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Padding(padding: const EdgeInsets.symmetric(vertical: 6),
+          child: DmConversationAvatar(
+            narrow: narrow,
+            backgroundColor: designVariables.background)),
+        const SizedBox(width: 10),
+        Expanded(child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text.rich(
+            style: TextStyle(
+              fontSize: 16,
+              height: (20 / 16),
+              color: designVariables.labelMenuButton,
+            ).merge(weightVariableTextStyle(context,
+                wght: unreadCount > 0 ? 600 : null)),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            title))),
+        if (unreadCount > 0) ...[
+          const SizedBox(width: 12),
+          CounterBadge(
+            kind: CounterBadgeKind.unread,
+            count: unreadCount),
+        ],
+      ]));
   }
 }
 
@@ -265,10 +261,10 @@ class _NewDmButtonState extends State<_NewDmButton> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 100),
         curve: Curves.easeOut,
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 20, 12),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 18, 12),
         decoration: BoxDecoration(
           color: fabBgColor,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(14),
           boxShadow: [BoxShadow(
             color: designVariables.fabShadow,
             blurRadius: _pressed ? 12 : 16,
@@ -284,10 +280,10 @@ class _NewDmButtonState extends State<_NewDmButton> {
             Text(
               zulipLocalizations.newDmFabButtonLabel,
               style: TextStyle(
-                fontSize: 20,
-                height: 24 / 20,
+                fontSize: 16,
+                height: 24 / 16,
                 color: fabLabelColor,
-              ).merge(weightVariableTextStyle(context, wght: 500))),
+              ).merge(weightVariableTextStyle(context, wght: 600))),
           ])));
   }
 }
@@ -313,7 +309,7 @@ class DmConversationAvatar extends StatelessWidget {
   /// The presence circle uses this; see [PresenceCircle].
   final Color backgroundColor;
 
-  static const double _avatarSize = 32;
+  static const double _avatarSize = 36;
 
   static IconData? _iconForNumParticipants(int count) {
     return switch (count) {
@@ -346,8 +342,8 @@ class DmConversationAvatar extends StatelessWidget {
         if (allRecipientsCount < 10) {
           final icon = _iconForNumParticipants(allRecipientsCount);
           assert(icon != null);
-          avatar = Padding(
-            padding: EdgeInsets.all(4),
+          avatar = ColoredBox(
+            color: designVariables.soft,
             child: Icon(
               size: 24,
               color: designVariables.groupIcon,
@@ -356,10 +352,7 @@ class DmConversationAvatar extends StatelessWidget {
           final isHundredPlus = allRecipientsCount > 99;
           final double fontSize = isHundredPlus ? 14 : 17;
           avatar = DecoratedBox(
-            decoration: BoxDecoration(
-              color: designVariables.groupIcon,
-              borderRadius: BorderRadius.circular(_avatarSize / 2),
-            ),
+            decoration: BoxDecoration(color: designVariables.groupIcon),
             child: Center(
               child: Text(
                 textScaler: TextScaler.noScaling,
@@ -376,7 +369,7 @@ class DmConversationAvatar extends StatelessWidget {
 
     return AvatarShape(
       size: _avatarSize,
-      borderRadius: 3,
+      borderRadius: 8,
       backgroundColor: userIdForPresence != null ? backgroundColor : null,
       userIdForPresence: userIdForPresence,
       child: avatar);

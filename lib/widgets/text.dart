@@ -157,12 +157,20 @@ TextTheme _convertTextTheme(
 ///
 /// This is a variable-weight font, so any [TextStyle] that uses this should be
 /// merged with the result of calling [weightVariableTextStyle].
-const kDefaultFontFamily = 'Source Sans 3';
+const kDefaultFontFamily = 'Inter';
 
 /// The [TextStyle.fontFamilyFallback] for use with [kDefaultFontFamily].
 List<String> get defaultFontFamilyFallback => [
+  _arabicFontFamily,
   emojiFontFamily,
 ];
+
+/// The font for Arabic, which looks heavier than Latin at the same weight.
+///
+/// The font file's "wght" axis accounts for that:
+/// asking it for 600 gives what its designers call 500, and so on.
+/// So [weightVariableTextStyle] works for it unmodified.
+const _arabicFontFamily = 'Readex Pro';
 
 String get emojiFontFamily {
   return _useAppleEmoji ? 'Apple Color Emoji' : 'Noto Color Emoji';

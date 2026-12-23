@@ -42,23 +42,23 @@ import 'theme.dart';
 class ContentTheme extends ThemeExtension<ContentTheme> {
   factory ContentTheme.light(BuildContext context) {
     return ContentTheme._(
-      colorCodeBlockBackground: const HSLColor.fromAHSL(0.04, 0, 0, 0).toColor(),
-      colorDirectMentionBackground: const HSLColor.fromAHSL(0.2, 240, 0.7, 0.7).toColor(),
-      colorGroupMentionBackground: const HSLColor.fromAHSL(0.18, 183, 0.6, 0.45).toColor(),
-      colorGlobalTimeBackground: const HSLColor.fromAHSL(1, 0, 0, 0.93).toColor(),
-      colorGlobalTimeBorder: const HSLColor.fromAHSL(1, 0, 0, 0.8).toColor(),
-      colorLink: const HSLColor.fromAHSL(1, 200, 1, 0.4).toColor(),
-      colorMathBlockBorder: const HSLColor.fromAHSL(0.15, 240, 0.8, 0.5).toColor(),
+      colorCodeBlockBackground: DesignVariables.light.codeBackground,
+      colorDirectMentionBackground: DesignVariables.light.accent.withValues(alpha: 0.12),
+      colorGroupMentionBackground: DesignVariables.light.accent.withValues(alpha: 0.12),
+      colorGlobalTimeBackground: DesignVariables.light.background,
+      colorGlobalTimeBorder: DesignVariables.light.borderBar,
+      colorLink: DesignVariables.light.link,
+      colorMathBlockBorder: DesignVariables.light.borderBar,
       colorMessageMediaContainerBackground: const Color.fromRGBO(0, 0, 0, 0.03),
-      colorPollNames: const HSLColor.fromAHSL(1, 0, 0, .45).toColor(),
-      colorPollVoteCountBackground: const HSLColor.fromAHSL(1, 0, 0, 1).toColor(),
-      colorPollVoteCountBorder: const HSLColor.fromAHSL(1, 156, 0.28, 0.7).toColor(),
-      colorPollVoteCountText: const HSLColor.fromAHSL(1, 156, 0.41, 0.4).toColor(),
-      colorTableCellBorder: const HSLColor.fromAHSL(1, 0, 0, 0.80).toColor(),
-      colorTableHeaderBackground: const HSLColor.fromAHSL(1, 0, 0, 0.93).toColor(),
-      colorThematicBreak: const HSLColor.fromAHSL(1, 0, 0, .87).toColor(),
+      colorPollNames: DesignVariables.light.labelTime,
+      colorPollVoteCountBackground: DesignVariables.light.background,
+      colorPollVoteCountBorder: const Color(0xffc9cbd2),
+      colorPollVoteCountText: DesignVariables.light.ink,
+      colorTableCellBorder: const Color(0xffd5d7dd),
+      colorTableHeaderBackground: DesignVariables.light.codeBackground,
+      colorThematicBreak: const Color(0xffd5d7dd),
       textStylePlainParagraph: _plainParagraphCommon(context).copyWith(
-        color: const HSLColor.fromAHSL(1, 0, 0, 0.15).toColor(),
+        color: DesignVariables.light.textMessage,
         debugLabel: 'ContentTheme.textStylePlainParagraph'),
       textStyleEmoji: TextStyle(
         fontFamily: emojiFontFamily, fontFamilyFallback: const []),
@@ -68,32 +68,32 @@ class ContentTheme extends ThemeExtension<ContentTheme> {
       textStyleErrorCode: kMonospaceTextStyle
         .merge(const TextStyle(fontSize: kBaseFontSize, color: Colors.red)),
       textStyleInlineCode: kMonospaceTextStyle.merge(TextStyle(
-        backgroundColor: const HSLColor.fromAHSL(0.06, 0, 0, 0).toColor())),
+        backgroundColor: DesignVariables.light.codeBackground)),
       textStyleInlineMath: kMonospaceTextStyle.merge(TextStyle(
         // TODO(#46) this won't be needed
-        backgroundColor: const HSLColor.fromAHSL(1, 240, 0.4, 0.93).toColor())),
+        backgroundColor: DesignVariables.light.codeBackground)),
     );
   }
 
   factory ContentTheme.dark(BuildContext context) {
     return ContentTheme._(
-      colorCodeBlockBackground: const HSLColor.fromAHSL(0.04, 0, 0, 1).toColor(),
-      colorDirectMentionBackground: const HSLColor.fromAHSL(0.25, 240, 0.52, 0.6).toColor(),
-      colorGroupMentionBackground: const HSLColor.fromAHSL(0.20, 183, 0.52, 0.4).toColor(),
-      colorGlobalTimeBackground: const HSLColor.fromAHSL(0.2, 0, 0, 0).toColor(),
-      colorGlobalTimeBorder: const HSLColor.fromAHSL(0.4, 0, 0, 0).toColor(),
-      colorLink: const HSLColor.fromAHSL(1, 200, 1, 0.4).toColor(), // the same as light in Web
-      colorMathBlockBorder: const HSLColor.fromAHSL(1, 240, 0.4, 0.4).toColor(),
+      colorCodeBlockBackground: DesignVariables.dark.codeBackground,
+      colorDirectMentionBackground: DesignVariables.dark.accent.withValues(alpha: 0.09),
+      colorGroupMentionBackground: DesignVariables.dark.accent.withValues(alpha: 0.09),
+      colorGlobalTimeBackground: DesignVariables.dark.background,
+      colorGlobalTimeBorder: const Color(0xff44464e),
+      colorLink: DesignVariables.dark.link,
+      colorMathBlockBorder: const Color(0xff44464e),
       colorMessageMediaContainerBackground: const HSLColor.fromAHSL(0.03, 0, 0, 1).toColor(),
-      colorPollNames: const HSLColor.fromAHSL(1, 236, .15, .7).toColor(),
-      colorPollVoteCountBackground: const HSLColor.fromAHSL(0.2, 0, 0, 0).toColor(),
-      colorPollVoteCountBorder: const HSLColor.fromAHSL(1, 185, 0.35, 0.35).toColor(),
-      colorPollVoteCountText: const HSLColor.fromAHSL(1, 185, 0.35, 0.65).toColor(),
-      colorTableCellBorder: const HSLColor.fromAHSL(1, 0, 0, 0.33).toColor(),
-      colorTableHeaderBackground: const HSLColor.fromAHSL(0.5, 0, 0, 0).toColor(),
-      colorThematicBreak: const HSLColor.fromAHSL(1, 0, 0, .87).toColor().withValues(alpha: 0.2),
+      colorPollNames: DesignVariables.dark.labelTime,
+      colorPollVoteCountBackground: DesignVariables.dark.background,
+      colorPollVoteCountBorder: const Color(0xff55575f),
+      colorPollVoteCountText: DesignVariables.dark.ink,
+      colorTableCellBorder: const Color(0xff44464e),
+      colorTableHeaderBackground: DesignVariables.dark.codeBackground,
+      colorThematicBreak: const Color(0xff44464e),
       textStylePlainParagraph: _plainParagraphCommon(context).copyWith(
-        color: const HSLColor.fromAHSL(1, 0, 0, 0.85).toColor(),
+        color: DesignVariables.dark.textMessage,
         debugLabel: 'ContentTheme.textStylePlainParagraph'),
       textStyleEmoji: TextStyle(
         fontFamily: emojiFontFamily, fontFamilyFallback: const []),
@@ -103,10 +103,10 @@ class ContentTheme extends ThemeExtension<ContentTheme> {
       textStyleErrorCode: kMonospaceTextStyle
         .merge(const TextStyle(fontSize: kBaseFontSize, color: Colors.red)),
       textStyleInlineCode: kMonospaceTextStyle.merge(TextStyle(
-        backgroundColor: const HSLColor.fromAHSL(0.08, 0, 0, 1).toColor())),
+        backgroundColor: DesignVariables.dark.codeBackground)),
       textStyleInlineMath: kMonospaceTextStyle.merge(TextStyle(
         // TODO(#46) this won't be needed
-        backgroundColor: const HSLColor.fromAHSL(1, 240, 0.4, 0.4).toColor())),
+        backgroundColor: DesignVariables.dark.codeBackground)),
     );
   }
 
@@ -289,7 +289,7 @@ class ContentTheme extends ThemeExtension<ContentTheme> {
 }
 
 /// The font size for message content in a plain unstyled paragraph.
-const double kBaseFontSize = 17;
+const double kBaseFontSize = 16;
 
 /// The entire content of a message, aka its body.
 ///
@@ -369,7 +369,9 @@ class BlockContentList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    // Not CrossAxisAlignment.stretch, so that a message's bubble
+    // can be just as wide as the message's text.
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       ...nodes.map((node) {
         return switch (node) {
           LineBreakNode() =>
@@ -508,15 +510,14 @@ class Quotation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 10),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Container(
-        padding: const EdgeInsetsDirectional.only(start: 5),
+        padding: const EdgeInsetsDirectional.only(start: 10),
         decoration: BoxDecoration(
           border: BorderDirectional(
             start: BorderSide(
-              width: 5,
-              // Web has the same color in light and dark mode.
-              color: const HSLColor.fromAHSL(1, 0, 0, 0.87).toColor()))),
+              width: 3,
+              color: ContentTheme.of(context).colorThematicBreak))),
         child: BlockContentList(nodes: node.nodes)));
   }
 }
@@ -557,11 +558,20 @@ class ListNodeWidget extends StatelessWidget {
         defaultVerticalAlignment: TableCellVerticalAlignment.baseline,
         textBaseline: localizedTextBaseline(context),
         columnWidths: const <int, TableColumnWidth>{
-          0: IntrinsicColumnWidth(),
-          1: FlexColumnWidth(),
+          0: _RigidIntrinsicColumnWidth(),
+          1: IntrinsicColumnWidth(),
         },
         children: items));
   }
+}
+
+/// An [IntrinsicColumnWidth] that never shrinks to make room for other columns.
+class _RigidIntrinsicColumnWidth extends IntrinsicColumnWidth {
+  const _RigidIntrinsicColumnWidth();
+
+  @override
+  double minIntrinsicWidth(Iterable<RenderBox> cells, double containerWidth) =>
+    maxIntrinsicWidth(cells, containerWidth);
 }
 
 class Spoiler extends StatefulWidget {
@@ -611,8 +621,7 @@ class _SpoilerState extends State<Spoiler> with TickerProviderStateMixin {
       padding: const EdgeInsets.fromLTRB(0, 5, 0, 15),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          // Web has the same color in light and dark mode.
-          border: Border.all(color: const Color(0xff808080)),
+          border: Border.all(color: ContentTheme.of(context).colorPollVoteCountBorder),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Padding(padding: const EdgeInsetsDirectional.fromSTEB(10, 2, 8, 2),
@@ -631,18 +640,17 @@ class _SpoilerState extends State<Spoiler> with TickerProviderStateMixin {
                           nodes: effectiveHeader))),
                     RotationTransition(
                       turns: _animation.drive(Tween(begin: 0, end: 0.5)),
-                      // Web has the same color in light and dark mode.
-                      child: const Icon(color: Color(0xffd4d4d4), size: 25,
-                        Icons.expand_more)),
+                      child: Icon(color: DesignVariables.of(context).icon, size: 24,
+                        ZulipIcons.chevron_down)),
                   ]))),
               FadeTransition(
                 opacity: _animation,
-                child: const SizedBox(height: 0, width: double.infinity,
+                child: SizedBox(height: 0, width: double.infinity,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       border: Border(
-                        // Web has the same color in light and dark mode.
-                        bottom: BorderSide(width: 1, color: Color(0xff808080))))))),
+                        bottom: BorderSide(width: 1,
+                          color: ContentTheme.of(context).colorPollVoteCountBorder)))))),
               SizeTransition(
                 sizeFactor: _animation,
                 axis: Axis.vertical,
@@ -761,14 +769,16 @@ class MessageMediaContainer extends StatelessWidget {
         child: Padding(
           // TODO clean up this padding by imitating web less precisely;
           //   in particular, avoid adding loose whitespace at end of message.
-          padding: const EdgeInsetsDirectional.only(end: 5, bottom: 5),
-          child: ColoredBox(
-            color: ContentTheme.of(context).colorMessageMediaContainerBackground,
-            child: Padding(
-              padding: const EdgeInsets.all(1),
-              child: SizedBox.fromSize(
-                size: size,
-                child: child))))));
+          padding: const EdgeInsetsDirectional.only(top: 2, end: 6, bottom: 4),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: ColoredBox(
+              color: ContentTheme.of(context).colorMessageMediaContainerBackground,
+              child: Padding(
+                padding: const EdgeInsets.all(1),
+                child: SizedBox.fromSize(
+                  size: size,
+                  child: child)))))));
   }
 }
 
@@ -804,12 +814,15 @@ class _CodeBlockContainer extends StatelessWidget {
         border: Border.all(
           width: 1,
           color: borderColor),
-        borderRadius: BorderRadius.circular(4)),
+        borderRadius: BorderRadius.circular(8)),
+      margin: const EdgeInsets.symmetric(vertical: 4),
       child: SingleChildScrollViewWithScrollbar(
         scrollDirection: Axis.horizontal,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(7, 5, 7, 3),
-          child: child)));
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 7),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: child))));
   }
 }
 
@@ -865,7 +878,7 @@ class WebsitePreview extends StatelessWidget {
             onTap: () => _launchUrl(context, node.hrefUrl),
             child: Text(node.title!,
               style: TextStyle(
-                fontSize: 1.2 * kBaseFontSize,
+                fontSize: 1.1 * kBaseFontSize,
                 // Web uses `line-height: normal` for title. MDN docs for it:
                 //   https://developer.mozilla.org/en-US/docs/Web/CSS/line-height#normal
                 // says actual value depends on user-agent, and default value
@@ -884,9 +897,8 @@ class WebsitePreview extends StatelessWidget {
       child: InsetShadowBox(
         bottom: 8,
         // TODO(#488) use different color for non-message contexts
-        // TODO(#647) use different color for highlighted messages
-        // TODO(#681) use different color for DM messages
-        color: DesignVariables.of(context).bgMessageRegular,
+        color: messageBubbleColor(context,
+          ZulipContentBackgroundDataProvider.messageOf(context)),
         child: ClipRect(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: 80),
@@ -930,10 +942,9 @@ class WebsitePreview extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6.72),
       child: Container(
         height: !isSmallWidth ? 90 : null,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: BorderDirectional(start: BorderSide(
-            // Web has the same color in light and dark mode.
-            color: Color(0xffededed), width: 3))),
+            color: ContentTheme.of(context).colorThematicBreak, width: 3))),
         padding: const EdgeInsets.all(5),
         child: result));
   }
@@ -1306,8 +1317,8 @@ class Mention extends StatelessWidget {
     Widget result = Container(
       decoration: BoxDecoration(
         color: backgroundPillColor,
-        borderRadius: const BorderRadius.all(Radius.circular(3))),
-      padding: const EdgeInsets.symmetric(horizontal: 0.2 * kBaseFontSize),
+        borderRadius: const BorderRadius.all(Radius.circular(6))),
+      padding: const EdgeInsets.symmetric(horizontal: 0.25 * kBaseFontSize),
       child: InlineContent(
         // If an @-mention is inside a link, let the @-mention override it.
         recognizer: null,
@@ -1315,8 +1326,8 @@ class Mention extends StatelessWidget {
         // (The parser on creating a MentionNode has a TODO to check that.)
         linkRecognizers: null,
 
-        // TODO(#647) when self-user is mentioned, make bold, and change font color.
-        style: ambientTextStyle,
+        // TODO(#647) when self-user is mentioned, make bold.
+        style: ambientTextStyle.copyWith(color: contentTheme.colorLink),
 
         nodes: nodes));
 

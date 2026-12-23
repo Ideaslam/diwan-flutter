@@ -1686,7 +1686,7 @@ void main() {
           matching: find.byWidgetPredicate((widget) =>
             widget is Text
             && widget.style?.color == expectedTimestampColor
-            && (widget.style?.fontFeatures?.contains(FontFeature.enable('c2sc')) ?? false)))
+            && widget.style?.fontSize == 12))
         ).findsOne();
       }
 

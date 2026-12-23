@@ -162,7 +162,7 @@ abstract class ZulipLocalizations {
   /// Title for About Zulip page.
   ///
   /// In en, this message translates to:
-  /// **'About Zulip'**
+  /// **'About Diwan'**
   String get aboutPageTitle;
 
   /// Label for Zulip app version in About Zulip page
@@ -188,6 +188,18 @@ abstract class ZulipLocalizations {
   /// In en, this message translates to:
   /// **'Open-source licenses'**
   String get aboutPageOpenSourceLicenses;
+
+  /// Item title in About page, linking to the Zulip mobile app, which this app is made from. 'Zulip' here is the name of that other project, and is not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on Zulip'**
+  String get aboutPageBasedOnZulip;
+
+  /// Text in About page, crediting the Zulip mobile app, which this app is made from.
+  ///
+  /// In en, this message translates to:
+  /// **'Diwan is made from the open-source Zulip mobile app, under the Apache License 2.0.'**
+  String get aboutPageCredit;
 
   /// Title for the page to choose between Zulip accounts.
   ///
@@ -294,7 +306,7 @@ abstract class ZulipLocalizations {
   /// Message for dialog asking the user to grant permissions for camera access.
   ///
   /// In en, this message translates to:
-  /// **'To upload an image, please grant Zulip additional permissions in Settings.'**
+  /// **'To upload an image, please grant Diwan additional permissions in Settings.'**
   String get permissionsDeniedCameraAccess;
 
   /// Label in the channel action sheet for subscribing to the channel.
@@ -856,25 +868,25 @@ abstract class ZulipLocalizations {
   /// Short error message for a generic unknown error connecting to the server.
   ///
   /// In en, this message translates to:
-  /// **'Error connecting to Zulip. Retrying…'**
+  /// **'Error connecting to Diwan. Retrying…'**
   String get errorConnectingToServerShort;
 
   /// Dialog error message for a generic unknown error connecting to the server with details.
   ///
   /// In en, this message translates to:
-  /// **'Error connecting to Zulip at {serverUrl}. Will retry:\n\n{error}'**
+  /// **'Error connecting to Diwan at {serverUrl}. Will retry:\n\n{error}'**
   String errorConnectingToServerDetails(String serverUrl, String error);
 
   /// Error title on failing to handle a Zulip server event.
   ///
   /// In en, this message translates to:
-  /// **'Error handling a Zulip event. Retrying connection…'**
+  /// **'Error handling a Diwan event. Retrying connection…'**
   String get errorHandlingEventTitle;
 
   /// Error details on failing to handle a Zulip server event.
   ///
   /// In en, this message translates to:
-  /// **'Error handling a Zulip event from {serverUrl}; will retry.\n\nError: {error}\n\nEvent: {event}'**
+  /// **'Error handling a Diwan event from {serverUrl}; will retry.\n\nError: {error}\n\nEvent: {event}'**
   String errorHandlingEventDetails(
     String serverUrl,
     String error,
@@ -1070,13 +1082,13 @@ abstract class ZulipLocalizations {
   /// Text on a message in the message list saying that a message edit request is processing. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)
   ///
   /// In en, this message translates to:
-  /// **'SAVING EDIT…'**
+  /// **'Saving edit…'**
   String get savingMessageEditLabel;
 
   /// Text on a message in the message list saying that a message edit request failed. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)
   ///
   /// In en, this message translates to:
-  /// **'EDIT NOT SAVED'**
+  /// **'Edit not saved'**
   String get savingMessageEditFailedLabel;
 
   /// Title for a confirmation dialog for discarding message text that was typed into the compose box.
@@ -1286,7 +1298,7 @@ abstract class ZulipLocalizations {
   /// Extra detail in the placeholder for the self-DM page when there are no messages.
   ///
   /// In en, this message translates to:
-  /// **'Use this space for personal notes, or to test out Zulip features.'**
+  /// **'Use this space for personal notes, or to test out Diwan features.'**
   String get emptyMessageListSelfDmMessage;
 
   /// Placeholder for a 1:1 DM page when there are no messages.
@@ -1484,13 +1496,13 @@ abstract class ZulipLocalizations {
   /// Label in login page for Zulip realm/org URL entry.
   ///
   /// In en, this message translates to:
-  /// **'Your Zulip organization URL'**
+  /// **'Your Diwan organization URL'**
   String get loginRealmUrlLabel;
 
   /// Helper text below the Zulip organization URL entry field on the login page.
   ///
   /// In en, this message translates to:
-  /// **'This is the address you would use to open Zulip in a browser.'**
+  /// **'This is the address you would use to open Diwan in a browser.'**
   String get loginRealmUrlHelperText;
 
   /// Tooltip for the 'help' icon button for the org-URL input in the login flow.
@@ -1568,7 +1580,7 @@ abstract class ZulipLocalizations {
   /// Error message in the dialog for when the Zulip Server version is not allowed.
   ///
   /// In en, this message translates to:
-  /// **'{url} is running Zulip Server {zulipVersion}, which is unsupported. The minimum supported version is Zulip Server {minAllowedZulipVersion}.'**
+  /// **'{url} is running Diwan Server {zulipVersion}, which is unsupported. The minimum supported version is Diwan Server {minAllowedZulipVersion}.'**
   String errorServerVersionNotAllowedMessage(
     String url,
     String zulipVersion,
@@ -1578,13 +1590,13 @@ abstract class ZulipLocalizations {
   /// Banner message shown to server admins when the server version is no longer supported.
   ///
   /// In en, this message translates to:
-  /// **'{url} is running Zulip Server {zulipVersion}, which is unsupported. Please upgrade your server as soon as possible.'**
+  /// **'{url} is running Diwan Server {zulipVersion}, which is unsupported. Please upgrade your server as soon as possible.'**
   String serverCompatBannerAdminMessage(String url, String zulipVersion);
 
   /// Banner message shown to non-admin users when the server version is no longer supported.
   ///
   /// In en, this message translates to:
-  /// **'{url} is running Zulip Server {zulipVersion}, which is unsupported. Please contact your server administrator about upgrading.'**
+  /// **'{url} is running Diwan Server {zulipVersion}, which is unsupported. Please contact your server administrator about upgrading.'**
   String serverCompatBannerUserMessage(String url, String zulipVersion);
 
   /// Label for the button that dismisses the server compatibility warning banner.
@@ -2276,19 +2288,19 @@ abstract class ZulipLocalizations {
   /// Label for an edited message. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)
   ///
   /// In en, this message translates to:
-  /// **'EDITED'**
+  /// **'Edited'**
   String get messageIsEditedLabel;
 
   /// Label for a moved message. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)
   ///
   /// In en, this message translates to:
-  /// **'MOVED'**
+  /// **'Moved'**
   String get messageIsMovedLabel;
 
   /// Text on a message in the message list saying that a send message request failed. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)
   ///
   /// In en, this message translates to:
-  /// **'MESSAGE NOT SENT'**
+  /// **'Message not sent'**
   String get messageNotSentLabel;
 
   /// The list of people who voted for a poll option, wrapped in parentheses.
@@ -2300,7 +2312,7 @@ abstract class ZulipLocalizations {
   /// Title for theme setting. (Use ALL CAPS for cased alphabets: Latin, Greek, Cyrillic, etc.)
   ///
   /// In en, this message translates to:
-  /// **'THEME'**
+  /// **'Theme'**
   String get themeSettingTitle;
 
   /// Label for dark theme setting.
@@ -2414,7 +2426,7 @@ abstract class ZulipLocalizations {
   /// Warning text on settings page for experimental, in-development features
   ///
   /// In en, this message translates to:
-  /// **'These options enable features which are still under development and not ready. They may not work, and may cause issues in other areas of the app.\n\nThe purpose of these settings is for experimentation by people working on developing Zulip.'**
+  /// **'These options enable features which are still under development and not ready. They may not work, and may cause issues in other areas of the app.\n\nThe purpose of these settings is for experimentation by people working on developing Diwan.'**
   String get experimentalFeatureSettingsWarning;
 
   /// Error title when notification opening fails
@@ -2489,10 +2501,10 @@ abstract class ZulipLocalizations {
   /// **'Scroll to bottom'**
   String get scrollToBottomTooltip;
 
-  /// The name of Zulip. This should be either 'Zulip' or a transliteration.
+  /// The name of the app. This should be either 'Diwan' or a transliteration.
   ///
   /// In en, this message translates to:
-  /// **'Zulip'**
+  /// **'Diwan'**
   String get zulipAppTitle;
 
   /// Header text shown when a channel has no topics.

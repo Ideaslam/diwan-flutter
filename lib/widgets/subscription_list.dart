@@ -8,6 +8,7 @@ import '../model/unreads.dart';
 import 'action_sheet.dart';
 import 'all_channels.dart';
 import 'button.dart';
+import 'canvas.dart';
 import 'icons.dart';
 import 'message_list.dart';
 import 'page.dart';
@@ -182,13 +183,13 @@ class _SubscriptionListPageBodyState extends State<SubscriptionListPageBody> wit
 
           if (includeAllChannelsButton) ...[
             SliverPadding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               sliver: SliverToBoxAdapter(
                 child: MenuButtonsShape(buttons: [
                   ZulipMenuItemButton(
                     style: ZulipMenuItemButtonStyle.menu,
                     label: zulipLocalizations.navButtonAllChannels,
-                    icon: ZulipIcons.chevron_right,
+                    trailingIcon: ZulipIcons.chevron_right,
                     onPressed: () => Navigator.push(context,
                       AllChannelsPage.buildRoute(context: context))),
                 ]))),
@@ -209,34 +210,7 @@ class _SubscriptionListHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final designVariables = DesignVariables.of(context);
-
-    final line = Expanded(child: Divider(
-      color: designVariables.subscriptionListHeaderLine));
-
-    return SliverToBoxAdapter(
-      child: ColoredBox(
-        // TODO(design) check if this is the right variable
-        color: designVariables.background,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(width: 16),
-            line,
-            const SizedBox(width: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              child: Text(label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: designVariables.subscriptionListHeaderText,
-                  fontSize: 14,
-                  letterSpacing: proportionalLetterSpacing(context, 0.04, baseFontSize: 14),
-                  height: (16 / 14),
-                ))),
-            const SizedBox(width: 8),
-            line,
-            const SizedBox(width: 16),
-          ])));
+    return SliverToBoxAdapter(child: ListHeading(label: label));
   }
 }
 
@@ -295,57 +269,43 @@ class SubscriptionItem extends StatelessWidget {
     final swatch = colorSwatchFor(context, subscription);
     final hasUnreads = (unreadCount > 0);
     final opacity = subscription.isMuted ? 0.55 : 1.0;
-    return Material(
-      // TODO(design) check if this is the right variable
-      color: designVariables.background,
-      child: InkWell(
-        onTap: () => onChannelSelect(ChannelNarrow(subscription.streamId)),
-        onLongPress: () => showChannelActionSheet(context,
-          channelId: subscription.streamId,
-          showTopicListButton: showTopicListButtonInActionSheet),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          const SizedBox(width: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 11),
-            child: Opacity(
-              opacity: opacity,
-              child: Icon(size: 18, color: swatch.iconOnPlainBackground,
-                iconDataForStream(subscription)))),
-          const SizedBox(width: 5),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              // TODO(design): unclear whether bold text is applied to all subscriptions
-              //   or only those with unreads:
-              //   https://github.com/zulip/zulip-flutter/pull/397#pullrequestreview-1742524205
-              child: Opacity(
-                opacity: opacity,
-                child: Text(
-                  style: TextStyle(
-                    fontSize: 18,
-                    height: (20 / 18),
-                    // TODO(design) check if this is the right variable
-                    color: designVariables.labelMenuButton,
-                  ).merge(weightVariableTextStyle(context,
-                      wght: hasUnreads && !subscription.isMuted ? 600 : null)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  subscription.name)))),
-          if (hasUnreads) ...[
-            const SizedBox(width: 12),
-            // TODO(#747) show @-mention indicator when it applies
-            Opacity(
-              opacity: opacity,
-              child: CounterBadge(
-                kind: CounterBadgeKind.unread,
-                count: unreadCount,
-                channelIdForBackground: subscription.streamId)),
-          ] else if (showMutedUnreadBadge) ...[
-            const SizedBox(width: 12),
-            // TODO(#747) show @-mention indicator when it applies
-            const MutedUnreadBadge(),
-          ],
-          const SizedBox(width: 16),
-        ])));
+    return ListRow(
+      onTap: () => onChannelSelect(ChannelNarrow(subscription.streamId)),
+      onLongPress: () => showChannelActionSheet(context,
+        channelId: subscription.streamId,
+        showTopicListButton: showTopicListButtonInActionSheet),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Opacity(
+          opacity: opacity,
+          child: Icon(size: 20, color: swatch.iconOnPlainBackground,
+            iconDataForStream(subscription))),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Opacity(
+            opacity: opacity,
+            child: Text(
+              style: TextStyle(
+                fontSize: 16,
+                height: (20 / 16),
+                color: designVariables.labelMenuButton,
+              ).merge(weightVariableTextStyle(context,
+                  wght: hasUnreads && !subscription.isMuted ? 600 : null)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              subscription.name))),
+        if (hasUnreads) ...[
+          const SizedBox(width: 12),
+          // TODO(#747) show @-mention indicator when it applies
+          Opacity(
+            opacity: opacity,
+            child: CounterBadge(
+              kind: CounterBadgeKind.unread,
+              count: unreadCount)),
+        ] else if (showMutedUnreadBadge) ...[
+          const SizedBox(width: 12),
+          // TODO(#747) show @-mention indicator when it applies
+          const MutedUnreadBadge(),
+        ],
+      ]));
   }
 }

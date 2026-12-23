@@ -19,7 +19,6 @@ import '../model/internal_link.dart';
 import '../model/narrow.dart';
 import 'actions.dart';
 import 'button.dart';
-import 'color.dart';
 import 'compose_box.dart';
 import 'content.dart';
 import 'dialog.dart';
@@ -187,11 +186,9 @@ class BottomSheetHeader extends StatelessWidget {
     final designVariables = DesignVariables.of(context);
 
     final baseTitleStyle = TextStyle(
-      fontSize: 20,
-      // More height than in Figma, but it was looking too tight:
-      //   https://github.com/zulip/zulip-flutter/pull/1877#issuecomment-3379664807
+      fontSize: 18,
       // (See use of TextHeightBehavior below.)
-      height: 24 / 20,
+      height: 24 / 18,
       color: designVariables.title,
     ).merge(weightVariableTextStyle(context, wght: 600));
 
@@ -214,8 +211,8 @@ class BottomSheetHeader extends StatelessWidget {
 
     final baseMessageStyle = TextStyle(
       color: designVariables.labelTime,
-      fontSize: 17,
-      height: 22 / 17);
+      fontSize: 15,
+      height: 21 / 15);
 
     final effectiveMessage = switch ((buildMessage, message)) {
       (final build?, null) => build(baseMessageStyle),
@@ -273,8 +270,8 @@ class BottomSheetEmptyContentPlaceholder extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: designVariables.labelSearchPrompt,
-            fontSize: 17,
-            height: 23 / 17,
+            fontSize: 16,
+            height: 22 / 16,
           ).merge(weightVariableTextStyle(context, wght: 500)),
           message!);
 
@@ -472,7 +469,7 @@ class BottomSheetDismissButton extends StatelessWidget {
         minimumSize: const Size.fromHeight(44),
         padding: const EdgeInsets.all(10),
         foregroundColor: designVariables.contextMenuCancelText,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         splashFactory: NoSplash.splashFactory,
       ).copyWith(backgroundColor: WidgetStateColor.fromMap({
         WidgetState.pressed: designVariables.contextMenuCancelPressedBg,
@@ -482,7 +479,7 @@ class BottomSheetDismissButton extends StatelessWidget {
         Navigator.pop(context);
       },
       child: Text(label,
-        style: const TextStyle(fontSize: 20, height: 24 / 20)
+        style: const TextStyle(fontSize: 16, height: 24 / 16)
           .merge(weightVariableTextStyle(context, wght: 600))));
   }
 }
@@ -1262,28 +1259,28 @@ class _MessageActionSheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final designVariables = DesignVariables.of(context);
-
     // TODO this seems to lose the hero animation when opening an image;
     //   investigate.
     // TODO should we close the sheet before opening a narrow link?
     //   On popping the pushed narrow route, the sheet is still open.
 
-    return Container(
-      // TODO(#647) use different color for highlighted messages
-      // TODO(#681) use different color for DM messages
-      color: designVariables.bgMessageRegular,
-      padding: EdgeInsets.symmetric(vertical: 4),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
       child: Column(
-        spacing: 4,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
         children: [
           SenderRow(message: message,
             timestampStyle: MessageTimestampStyle.full),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            // TODO(#10) offer text selection; the Figma asks for it here:
-            //   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=3483-30210&m=dev
-            child: MessageContent(message: message, content: content)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: messageBubbleColor(context, message),
+              borderRadius: BorderRadius.circular(12)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              // TODO(#10) offer text selection; the Figma asks for it here:
+              //   https://www.figma.com/design/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=3483-30210&m=dev
+              child: MessageContent(message: message, content: content))),
         ]));
   }
 }
@@ -1386,19 +1383,19 @@ class ReactionButtons extends StatelessWidget {
       onTap: () => _handleTapReaction(emoji: emoji, isSelfVoted: isSelfVoted),
       splashFactory: NoSplash.splashFactory,
       borderRadius: isFirst
-        ? const BorderRadiusDirectional.only(topStart: Radius.circular(7))
+        ? const BorderRadiusDirectional.only(topStart: Radius.circular(12))
             .resolve(Directionality.of(context))
         : null,
       overlayColor: WidgetStateColor.resolveWith((states) =>
         states.any((e) => e == WidgetState.pressed)
-          ? designVariables.contextMenuItemBg.withFadedAlpha(0.20)
+          ? designVariables.bgMenuButtonActive
           : Colors.transparent),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 5),
         alignment: Alignment.center,
         color: isSelfVoted
-          ? designVariables.contextMenuItemBg.withFadedAlpha(0.20)
+          ? designVariables.bgMenuButtonActive
           : null,
         child: UnicodeEmojiWidget(
           emojiDisplay: emoji.emojiDisplay as UnicodeEmojiDisplay,
@@ -1432,7 +1429,7 @@ class ReactionButtons extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: designVariables.contextMenuItemBg.withFadedAlpha(0.12)),
+        color: designVariables.soft),
       child: Row(children: [
         Flexible(child: Row(spacing: 1, children: List.unmodifiable(
           popularEmojiCandidates.mapIndexed((index, emoji) =>
@@ -1445,10 +1442,10 @@ class ReactionButtons extends StatelessWidget {
           onTap: _handleTapMore,
           splashFactory: NoSplash.splashFactory,
           borderRadius: const BorderRadiusDirectional.only(
-            topEnd: Radius.circular(7)).resolve(textDirection),
+            topEnd: Radius.circular(12)).resolve(textDirection),
           overlayColor: WidgetStateColor.resolveWith((states) =>
             states.any((e) => e == WidgetState.pressed)
-              ? designVariables.contextMenuItemBg.withFadedAlpha(0.20)
+              ? designVariables.bgMenuButtonActive
               : Colors.transparent),
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 4, 12),
