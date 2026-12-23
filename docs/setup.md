@@ -35,6 +35,24 @@ see the troubleshooting section
 below.
 
 
+### Building for Android on Windows
+
+The `sodium` package compiles libsodium with `bash` and `make`,
+which Windows doesn't have on its `PATH` by default.
+Without them, the build stops with "No usable bash.exe found on
+Windows".
+
+To build or run the app, use this script in place of `flutter`:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\flutter-android.ps1 build apk
+```
+
+It uses the `bash` from [Git for Windows](https://git-scm.com/install/windows)
+and the `make` from the Android NDK, so there's nothing more to install.
+It also works without Developer Mode in Windows.
+
+
 ## Android without Android Studio
 
 The standard [Flutter installation guide](https://docs.flutter.dev/get-started/install)
